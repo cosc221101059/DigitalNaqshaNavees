@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Naqsha Admin — view and manage all incoming contact queries and support requests.">
+    <title>Contact Queries | Naqsha Admin</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="selection:bg-indigo-500/30 selection:text-white font-sans antialiased">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay lg:hidden"></div>
+
+    <div class="admin-layout">
+        
+        <!-- SIDEBAR -->
+        <aside id="admin-sidebar" class="admin-sidebar shadow-2xl lg:shadow-none z-50">
+            <!-- Sidebar Header -->
+            <div class="h-16 flex items-center justify-between px-5 border-b border-[var(--border-color)] shrink-0">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-[var(--border-color)] bg-[var(--sidebar-hover)] flex items-center justify-center shrink-0 relative">
+                        <svg width="16" height="16" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 3L30 27H2L16 3Z" fill="currentColor" opacity="0.9"/>
+                            <circle cx="16" cy="3" r="3" fill="#6366f1"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-[15px] tracking-tight sidebar-logo-text whitespace-nowrap">Naqsha <span class="text-indigo-400">Admin</span></span>
+                </a>
+                <button id="sidebar-close-btn" class="lg:hidden p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Sidebar Navigation -->
+            <nav class="flex-1 overflow-y-auto py-6 px-3 flex flex-col gap-1.5">
+                <p class="px-5 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-2 sidebar-logo-text">Core</p>
+                
+                <a href="index.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                
+                <a href="users.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="users"></i>
+                    <span>Manage Users</span>
+                </a>
+                
+                <a href="queries.html" class="sidebar-link active rounded-lg">
+                    <i data-lucide="inbox"></i>
+                    <span>Contact Queries</span>
+                    <div class="ml-auto bg-indigo-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full sidebar-logo-text">3</div>
+                </a>
+
+                <p class="px-5 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-widest mt-6 mb-2 sidebar-logo-text">System</p>
+                
+                <a href="admins.html" class="sidebar-link rounded-lg superadmin-only hidden-nav" style="display: none;">
+                    <i data-lucide="shield"></i>
+                    <span>Manage Admins</span>
+                </a>
+
+                <a href="engine-logs.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="cpu"></i>
+                    <span>Engine Logs</span>
+                </a>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-[var(--border-color)]">
+                <a href="#" class="admin-logout-btn sidebar-link rounded-lg text-rose-500 hover:text-rose-400 hover:bg-rose-500/10 active-rose">
+                    <i data-lucide="log-out"></i>
+                    <span>Exit Admin</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="admin-main bg-[var(--bg-primary)] flex-col">
+            
+            <!-- Admin Header -->
+            <header class="admin-header shrink-0">
+                <div class="flex items-center gap-4">
+                    <button id="mobile-menu-btn" class="lg:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    
+                    <button id="sidebar-toggle" class="hidden lg:flex p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors" title="Toggle Sidebar">
+                        <i data-lucide="panel-left-close" class="w-5 h-5"></i>
+                    </button>
+
+                    <nav class="hidden sm:flex text-[13px] font-medium text-[var(--text-secondary)] items-center gap-2">
+                        <a href="index.html" class="hover:text-[var(--text-primary)] transition-colors">Dashboard</a>
+                        <span class="text-xs">/</span>
+                        <span class="text-[var(--text-primary)] font-semibold">Queries</span>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-4 border-l border-[var(--border-color)] pl-6">
+                    <button id="theme-toggle" class="theme-toggle-btn" title="Toggle Theme">
+                        <i id="theme-icon" data-lucide="sun" class="w-5 h-5"></i>
+                    </button>
+
+                    <div class="flex items-center gap-3 cursor-pointer group">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-[13px] font-semibold text-[var(--text-primary)] leading-tight">Admin User</p>
+                            <p class="text-[11px] font-mono text-emerald-500 uppercase tracking-widest">Superadmin</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-full bg-indigo-500 border-2 border-[var(--bg-surface)] flex items-center justify-center text-white font-bold text-xs shadow-md">
+                            SU
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Split Pane Content -->
+            <div class="flex-1 overflow-hidden flex flex-col lg:flex-row">
+                
+                <!-- Query List (Inbox) -->
+                <div class="w-full lg:w-[350px] xl:w-[400px] border-r border-[var(--border-color)] flex flex-col bg-[var(--bg-surface)] shrink-0 z-10 lg:z-auto relative h-[50vh] lg:h-auto overflow-hidden shadow-xl lg:shadow-none">
+                    
+                    <div class="p-4 border-b border-[var(--border-color)] shrink-0">
+                        <h2 class="text-[15px] font-bold text-[var(--text-primary)] mb-4">Support Inbox</h2>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"></i>
+                            <input type="text" placeholder="Search sender or subject..." class="admin-input pl-9 text-sm w-full bg-[var(--bg-primary)]">
+                        </div>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div class="flex px-4 border-b border-[var(--border-color)] shrink-0">
+                        <button onclick="setFilter('all', this)" class="filter-btn px-4 py-3 text-[13px] font-semibold text-indigo-500 border-b-2 border-indigo-500">All Messages</button>
+                        <button onclick="setFilter('pending', this)" class="filter-btn px-4 py-3 text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-b-2 border-transparent">Pending</button>
+                        <button onclick="setFilter('resolved', this)" class="filter-btn px-4 py-3 text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-b-2 border-transparent">Resolved</button>
+                    </div>
+
+                    <!-- Email List items -->
+                    <div id="query-list" class="flex-1 overflow-y-auto">
+                        <div class="flex items-center justify-center h-full">
+                            <i data-lucide="loader-2" class="w-6 h-6 animate-spin text-[var(--text-secondary)]"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Query Details Pane -->
+                <div id="query-detail" class="flex-1 flex flex-col bg-[var(--bg-primary)] overflow-hidden">
+                    <div class="flex items-center justify-center h-full text-[var(--text-secondary)] flex-col gap-3">
+                        <i data-lucide="inbox" class="w-12 h-12 text-[var(--border-color)]"></i>
+                        <p>Select a query to read</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin JS -->
+    <script src="assets/js/admin.js"></script>
+    <script>
+        let queriesData = [];
+        let currentFilter = 'all'; // pending, resolved, all
+        let selectedQueryId = null;
+
+        async function fetchQueries() {
+            const token = localStorage.getItem('dnn_token');
+            try {
+                const res = await fetch('/api/queries/', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if(res.ok) {
+                    queriesData = await res.json();
+                    renderList();
+                } else {
+                    console.error('Failed to fetch queries');
+                    document.getElementById('query-list').innerHTML = '<div class="p-8 text-center text-rose-500 text-sm">Failed to load queries.</div>';
+                }
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        function setFilter(filter, btn) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('text-indigo-500', 'border-indigo-500');
+                b.classList.add('text-[var(--text-secondary)]', 'border-transparent');
+            });
+            btn.classList.remove('text-[var(--text-secondary)]', 'border-transparent');
+            btn.classList.add('text-indigo-500', 'border-indigo-500');
+            renderList();
+        }
+
+        function renderList() {
+            const listContainer = document.getElementById('query-list');
+            listContainer.innerHTML = '';
+
+            let filtered = queriesData;
+            if (currentFilter === 'pending') filtered = queriesData.filter(q => q.status === 'pending');
+            if (currentFilter === 'resolved') filtered = queriesData.filter(q => q.status === 'resolved');
+
+            // Update inbox count in sidebar
+            const pendingCount = queriesData.filter(q => q.status === 'pending').length;
+            const badge = document.querySelector('a.sidebar-link[href="queries.html"] div');
+            if(badge) badge.innerText = pendingCount;
+
+            if(filtered.length === 0) {
+                listContainer.innerHTML = `<div class="p-8 text-center text-[var(--text-secondary)] text-sm">No queries found.</div>`;
+                return;
+            }
+
+            filtered.forEach(q => {
+                const isSelected = q.id === selectedQueryId;
+                const d = new Date(q.created_at);
+                const timeStr = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const div = document.createElement('div');
+                div.className = `p-4 border-b border-[var(--border-color)] cursor-pointer transition-colors ${isSelected ? 'bg-[var(--sidebar-active)]' : 'hover:bg-[var(--sidebar-hover)]'} relative`;
+                div.onclick = () => selectQuery(q.id);
+
+                div.innerHTML = `
+                    ${isSelected ? '<div class="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500"></div>' : ''}
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="font-bold text-[14px] text-[var(--text-primary)] truncate pr-2">${q.name.replace('<', '&lt;')}</span>
+                        <span class="text-[11px] font-mono ${isSelected ? 'text-indigo-500 font-bold' : 'text-[var(--text-secondary)]'} whitespace-nowrap">${timeStr}</span>
+                    </div>
+                    <p class="text-[13px] font-semibold text-[var(--text-primary)] mb-1 truncate">
+                        ${q.status === 'pending' ? '<span class="w-2 h-2 rounded-full bg-rose-500 inline-block mr-1"></span>' : ''}
+                        ${q.subject || 'No Subject'}
+                    </p>
+                    <p class="text-[12px] text-[var(--text-secondary)] leading-snug line-clamp-2">${q.message.replace('<', '&lt;')}</p>
+                `;
+                listContainer.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function selectQuery(id) {
+            selectedQueryId = id;
+            renderList(); // Repaint list to show selection highlighted
+            
+            const q = queriesData.find(x => x.id === id);
+            const detailContainer = document.getElementById('query-detail');
+            
+            if(!q) return;
+
+            const d = new Date(q.created_at);
+            const timeStr = d.toLocaleDateString() + ' at ' + d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const initials = q.name.substring(0,2).toUpperCase();
+            
+            const safeSubject = (q.subject || 'No Subject').replace('<', '&lt;');
+            const safeName = q.name.replace('<', '&lt;');
+            const safeMessage = q.message.replace(/</g, '&lt;');
+
+            detailContainer.innerHTML = `
+                <div class="p-6 border-b border-[var(--border-color)] bg-[var(--bg-surface)] shrink-0">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-12 h-12 rounded-full bg-indigo-500/20 text-indigo-500 flex items-center justify-center font-bold text-lg">
+                                ${initials}
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold text-[var(--text-primary)]">${safeSubject}</h2>
+                                <p class="text-[13px] text-[var(--text-secondary)] mt-1">From: <span class="text-[var(--text-primary)]">${q.email}</span> • Received ${timeStr}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            ${q.status === 'pending' ? `
+                            <button onclick="resolveQuery(${q.id})" class="admin-btn admin-btn-ghost group" title="Mark Resolved">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-[var(--text-secondary)] group-hover:text-emerald-500 transition-colors"></i>
+                            </button>
+                            ` : ''}
+                            <button onclick="mockReply(${q.id})" class="admin-btn admin-btn-ghost group" title="Reply">
+                                <i data-lucide="reply" class="w-5 h-5 text-[var(--text-secondary)] group-hover:text-indigo-500 transition-colors"></i>
+                            </button>
+                            <button onclick="deleteQuery(${q.id})" class="admin-btn admin-btn-ghost group" title="Delete Spam">
+                                <i data-lucide="trash-2" class="w-5 h-5 text-[var(--text-secondary)] group-hover:text-rose-500 transition-colors"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                         <span class="status-badge status-${q.status} ${q.status==='pending' ? 'bg-rose-500/10 text-rose-500 border-rose-500/20' : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'} capitalize">${q.status}</span>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6 lg:p-10">
+                    <div class="max-w-2xl text-[14px] text-[var(--text-primary)] leading-relaxed space-y-4 whitespace-pre-wrap">${safeMessage}</div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        async function resolveQuery(id) {
+            const token = localStorage.getItem('dnn_token');
+            try {
+                const res = await fetch(`/api/queries/${id}/resolve`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if(res.ok) {
+                    const updated = await res.json();
+                    const idx = queriesData.findIndex(x => x.id === id);
+                    if(idx > -1) {
+                        queriesData[idx].status = 'resolved';
+                    }
+                    selectQuery(id); // Remount list and pane
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function deleteQuery(id) {
+            if(!confirm("Are you sure you want to permanently delete this query?")) return;
+            const token = localStorage.getItem('dnn_token');
+            try {
+                const res = await fetch(`/api/queries/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if(res.ok || res.status === 204) {
+                    queriesData = queriesData.filter(x => x.id !== id);
+                    if(selectedQueryId === id) {
+                        selectedQueryId = null;
+                        document.getElementById('query-detail').innerHTML = `
+                            <div class="flex items-center justify-center h-full text-[var(--text-secondary)] flex-col gap-3">
+                                <i data-lucide="inbox" class="w-12 h-12 text-[var(--border-color)]"></i>
+                                <p>Select a query to read</p>
+                            </div>
+                        `;
+                    }
+                    renderList();
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        function mockReply(id) {
+            alert("Replies will be routed through the external CRM Integration in the final product build.");
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchQueries();
+        });
+    </script>
+</body>
+</html>

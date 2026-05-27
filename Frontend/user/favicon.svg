@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="6" fill="#030303"/>
+  <!-- Blueprint grid lines subtle -->
+  <line x1="8" y1="4" x2="8" y2="28" stroke="rgba(99,102,241,0.15)" stroke-width="0.5"/>
+  <line x1="16" y1="4" x2="16" y2="28" stroke="rgba(99,102,241,0.15)" stroke-width="0.5"/>
+  <line x1="24" y1="4" x2="24" y2="28" stroke="rgba(99,102,241,0.15)" stroke-width="0.5"/>
+  <line x1="4" y1="8" x2="28" y2="8" stroke="rgba(99,102,241,0.15)" stroke-width="0.5"/>
+  <line x1="4" y1="16" x2="28" y2="16" stroke="rgba(99,102,241,0.15)" stroke-width="0.5"/>
+  <line x1="4" y1="24" x2="28" y2="24" stroke="rgba(99,102,241,0.15)" stroke-width="0.5"/>
+  <!-- Triangle / compass icon -->
+  <path d="M16 5L28 26H4L16 5Z" fill="white" opacity="0.9"/>
+  <!-- Indigo accent dot at top -->
+  <circle cx="16" cy="5" r="2" fill="#6366f1"/>
+</svg>

@@ -1,0 +1,696 @@
+/* admin.css — Naqsha Admin (premium light + refined dark) */
+
+/* ----- Keyframes ----- */
+@keyframes admin-aurora {
+    0%, 100% { background-position: 0% 40%, 100% 60%, 50% 100%; }
+    50% { background-position: 100% 60%, 0% 40%, 50% 0%; }
+}
+
+@keyframes admin-orb-a {
+    0%, 100% { transform: translate(-8%, -6%) scale(1); opacity: 0.75; }
+    50% { transform: translate(6%, 8%) scale(1.08); opacity: 1; }
+}
+
+@keyframes admin-orb-b {
+    0%, 100% { transform: translate(10%, 12%) scale(1); opacity: 0.65; }
+    50% { transform: translate(-8%, -4%) scale(1.12); opacity: 0.9; }
+}
+
+@keyframes admin-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-header-line {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+@keyframes admin-pulse-soft {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.25); }
+    50% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+}
+
+/*
+ * Theme variables
+ * Light = default in :root; html.dark overrides for dark mode.
+ */
+:root {
+    --bg-primary: #f1f5ff;
+    --bg-surface: #ffffff;
+    --border-color: rgba(99, 102, 241, 0.14);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+
+    --sidebar-bg: rgba(255, 255, 255, 0.92);
+    --sidebar-hover: rgba(99, 102, 241, 0.07);
+    --sidebar-active: linear-gradient(90deg, rgba(99, 102, 241, 0.14), rgba(6, 182, 212, 0.08));
+    --sidebar-active-border: #4f46e5;
+
+    --header-bg: rgba(255, 255, 255, 0.82);
+    --card-shadow: 0 10px 40px rgba(15, 23, 42, 0.07), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+    --card-shadow-hover: 0 22px 50px rgba(99, 102, 241, 0.18);
+}
+
+html.dark {
+    --bg-primary: #030303;
+    --bg-surface: #0a0a0a;
+    --border-color: rgba(255, 255, 255, 0.08);
+    --text-primary: #ffffff;
+    --text-secondary: #a1a1aa;
+
+    --sidebar-bg: #050505;
+    --sidebar-hover: rgba(255, 255, 255, 0.05);
+    --sidebar-active: rgba(79, 70, 229, 0.12);
+    --sidebar-active-border: #818cf8;
+
+    --header-bg: rgba(5, 5, 5, 0.85);
+    --card-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+    --card-shadow-hover: 0 0 50px rgba(79, 70, 229, 0.15);
+}
+
+/* ----- Base ----- */
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.35s ease, color 0.3s ease;
+}
+
+/* ========== LIGHT MODE — Aurora workspace ========== */
+html:not(.dark) body {
+    background:
+        radial-gradient(900px 520px at 8% -12%, rgba(99, 102, 241, 0.2), transparent 56%),
+        radial-gradient(720px 440px at 98% 4%, rgba(6, 182, 212, 0.14), transparent 58%),
+        radial-gradient(640px 500px at 48% 108%, rgba(168, 85, 247, 0.12), transparent 55%),
+        linear-gradient(180deg, #f4f7ff 0%, #e8efff 48%, #f6f9fc 100%);
+    background-size: 200% 200%, 200% 200%, 200% 200%, 100% 100%;
+    background-attachment: fixed;
+    animation: admin-aurora 28s ease-in-out infinite;
+    position: relative;
+    overflow-x: hidden;
+}
+
+html:not(.dark) body::before,
+html:not(.dark) body::after {
+    content: '';
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    width: 55vw;
+    height: 55vw;
+    max-width: 720px;
+    max-height: 720px;
+    border-radius: 50%;
+    filter: blur(100px);
+}
+html:not(.dark) body::before {
+    top: -15vh;
+    left: -12vw;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.35), transparent 68%);
+    animation: admin-orb-a 20s ease-in-out infinite;
+}
+html:not(.dark) body::after {
+    bottom: -18vh;
+    right: -8vw;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.28), transparent 68%);
+    animation: admin-orb-b 24s ease-in-out infinite;
+}
+
+html:not(.dark) .admin-layout {
+    position: relative;
+    z-index: 1;
+}
+
+html:not(.dark) ::selection {
+    background: rgba(99, 102, 241, 0.22);
+    color: #0f172a;
+}
+
+/* Sidebar — glass + accent */
+html:not(.dark) .admin-sidebar {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 255, 0.88) 100%);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-right: 1px solid rgba(99, 102, 241, 0.18);
+    box-shadow: 8px 0 48px rgba(99, 102, 241, 0.08);
+}
+
+html:not(.dark) .sidebar-link.active {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.16), rgba(6, 182, 212, 0.06)) !important;
+    border-left-color: #4f46e5;
+    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.12);
+}
+
+html:not(.dark) .sidebar-link {
+    border-radius: 10px;
+    transition: transform 0.25s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease;
+}
+html:not(.dark) .sidebar-link:hover {
+    transform: translateX(4px);
+}
+
+/* Header */
+html:not(.dark) .admin-header {
+    background: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(99, 102, 241, 0.14);
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+    position: relative;
+}
+html:not(.dark) .admin-header::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.45), rgba(6, 182, 212, 0.35), transparent);
+    background-size: 200% 100%;
+    animation: admin-header-line 8s ease infinite;
+    opacity: 0.85;
+}
+
+/* Main column */
+html:not(.dark) .admin-main {
+    background: transparent !important;
+}
+
+html:not(.dark) .admin-content {
+    padding-top: 28px;
+}
+
+/* Cards — lift + shimmer edge on hover */
+html:not(.dark) .admin-card {
+    background: linear-gradient(145deg, #ffffff 0%, rgba(248, 250, 255, 0.98) 100%);
+    border: 1px solid rgba(99, 102, 241, 0.16);
+    box-shadow:
+        0 12px 40px rgba(15, 23, 42, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.95) inset;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+}
+
+html:not(.dark) .admin-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.45), rgba(6, 182, 212, 0.25), rgba(168, 85, 247, 0.35));
+    background-size: 200% 200%;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+}
+
+html:not(.dark) .admin-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+        0 24px 56px rgba(99, 102, 241, 0.15),
+        0 1px 0 rgba(255, 255, 255, 1) inset;
+    border-color: rgba(99, 102, 241, 0.28);
+}
+html:not(.dark) .admin-card:hover::before {
+    opacity: 1;
+}
+
+/* Staggered entrance for dashboard cards & sections */
+html:not(.dark) .admin-content > .mb-8 {
+    animation: admin-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: 0.06s;
+}
+
+html:not(.dark) .admin-content .grid .admin-card:nth-child(1) { animation: admin-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: 0.1s; }
+html:not(.dark) .admin-content .grid .admin-card:nth-child(2) { animation: admin-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: 0.16s; }
+html:not(.dark) .admin-content .grid .admin-card:nth-child(3) { animation: admin-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: 0.22s; }
+html:not(.dark) .admin-content .grid .admin-card:nth-child(4) { animation: admin-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: 0.28s; }
+
+html:not(.dark) .admin-dashboard-secondary {
+    animation: admin-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: 0.32s;
+}
+
+/* Chart placeholder area */
+html:not(.dark) .admin-chart-bars {
+    background: linear-gradient(180deg, rgba(238, 242, 255, 0.75), rgba(255, 255, 255, 0.95)) !important;
+    border-color: rgba(99, 102, 241, 0.18) !important;
+}
+html:not(.dark) .admin-chart-bars > div {
+    transition: transform 0.35s ease, filter 0.3s ease;
+}
+html:not(.dark) .admin-chart-bars:hover > div {
+    filter: saturate(1.15);
+}
+
+/* Table-only pages: single large card */
+html:not(.dark) .admin-content > .admin-card {
+    animation: admin-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: 0.1s;
+}
+
+/* Tables — light polish */
+html:not(.dark) .admin-table th {
+    background: linear-gradient(180deg, rgba(238, 242, 255, 0.9), rgba(248, 250, 252, 0.95)) !important;
+    color: #4338ca !important;
+    border-bottom-color: rgba(99, 102, 241, 0.15) !important;
+}
+html:not(.dark) .admin-table tbody tr {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+html:not(.dark) .admin-table tbody tr:hover {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.06), transparent) !important;
+}
+
+/* Primary button — gradient */
+html:not(.dark) .admin-btn-primary {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+    border: none !important;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+}
+html:not(.dark) .admin-btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    box-shadow: 0 14px 36px rgba(99, 102, 241, 0.42);
+}
+
+/* Theme toggle — premium pill */
+html:not(.dark) .theme-toggle-btn {
+    background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+    border-color: rgba(99, 102, 241, 0.35);
+    color: #4338ca;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.15);
+    transition: transform 0.25s ease, box-shadow 0.3s ease, border-color 0.2s ease;
+}
+html:not(.dark) .theme-toggle-btn:hover {
+    transform: scale(1.06) rotate(-5deg);
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.28);
+    border-color: rgba(99, 102, 241, 0.5);
+}
+
+/* Scrollbars (light) */
+html:not(.dark) ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+html:not(.dark) ::-webkit-scrollbar-track {
+    background: #e8ecfb;
+}
+html:not(.dark) ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #6366f1, #7c3aed);
+    border-radius: 4px;
+    border: 2px solid #e8ecfb;
+}
+html:not(.dark) ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #4f46e5, #6d28d9);
+}
+
+/* Badge on sidebar (queries count) */
+html:not(.dark) .sidebar-link .bg-indigo-500 {
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    animation: admin-pulse-soft 2.5s ease-in-out infinite;
+}
+
+/* ----- Layout (shared) ----- */
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.admin-sidebar {
+    width: 260px;
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--border-color);
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    z-index: 40;
+}
+
+.admin-sidebar.collapsed {
+    width: 80px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    color: var(--text-secondary);
+    border-left: 3px solid transparent;
+    transition: all 0.22s ease;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sidebar-link:hover {
+    background-color: var(--sidebar-hover);
+    color: var(--text-primary);
+}
+
+.sidebar-link.active {
+    background: var(--sidebar-active);
+    color: var(--text-primary);
+    border-left-color: var(--sidebar-active-border);
+    font-weight: 500;
+}
+
+.sidebar-link i {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.sidebar-link span {
+    transition: opacity 0.3s ease;
+    opacity: 1;
+}
+
+.admin-sidebar.collapsed .sidebar-link span {
+    opacity: 0;
+    width: 0;
+    visibility: hidden;
+}
+.admin-sidebar.collapsed .sidebar-logo-text {
+    opacity: 0;
+    width: 0;
+    visibility: hidden;
+}
+
+.admin-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.admin-header {
+    height: 64px;
+    background-color: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 30;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.admin-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px;
+}
+
+.admin-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+html.dark .admin-card:hover {
+    box-shadow: var(--card-shadow-hover);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.admin-table th {
+    text-align: left;
+    padding: 16px 24px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-color);
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+html.dark .admin-table th {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.admin-table td {
+    padding: 16px 24px;
+    font-size: 14px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.admin-table tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-table tbody tr:hover {
+    background-color: var(--sidebar-hover);
+}
+
+.admin-input {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+}
+
+.admin-input:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+}
+
+.admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.admin-btn-primary {
+    background-color: #4f46e5;
+    color: white;
+    border: 1px solid transparent;
+}
+
+.admin-btn-primary:hover {
+    background-color: #4338ca;
+}
+
+.admin-btn-ghost {
+    background-color: transparent;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+}
+
+.admin-btn-ghost:hover {
+    background-color: var(--sidebar-hover);
+    color: var(--text-primary);
+}
+
+html:not(.dark) .admin-btn-ghost {
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    background: rgba(255, 255, 255, 0.6);
+}
+html:not(.dark) .admin-btn-ghost:hover {
+    border-color: rgba(99, 102, 241, 0.45);
+    background: rgba(238, 242, 255, 0.95);
+    color: #4338ca;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.status-active {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.status-pending {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.status-error {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.theme-toggle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+    background-color: var(--sidebar-hover);
+    color: var(--text-primary);
+}
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 35;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@media (max-width: 1024px) {
+    .admin-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        width: 260px !important;
+    }
+
+    .admin-sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    .admin-sidebar.mobile-open .sidebar-link span,
+    .admin-sidebar.mobile-open .sidebar-logo-text {
+        opacity: 1;
+        width: auto;
+        visibility: visible;
+    }
+}
+
+/* =================================================================
+   Dynamic dashboard pieces — chart bars, activity feed, sync chip
+   ================================================================= */
+
+.admin-chart-bars {
+    overflow: hidden;
+}
+
+.admin-chart-bar {
+    cursor: pointer;
+    transform-origin: bottom;
+    transition: height 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                filter 200ms ease,
+                transform 200ms ease;
+    will-change: height;
+}
+
+.admin-chart-bar:hover {
+    filter: brightness(1.15) saturate(1.1);
+    transform: scaleY(1.02);
+}
+
+.admin-chart-tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 160ms ease, transform 160ms ease;
+    z-index: 5;
+}
+
+.admin-chart-bar:hover .admin-chart-tip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+#chart-axis span {
+    flex: 0 0 auto;
+}
+
+/* Activity feed entry animation */
+.admin-activity-item {
+    opacity: 0;
+    animation: admin-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Refresh button spin */
+.admin-spin i {
+    animation: admin-rotate 700ms linear;
+}
+
+@keyframes admin-rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Live-sync indicator pulse */
+#dash-sync-label {
+    transition: color 200ms ease;
+}
+

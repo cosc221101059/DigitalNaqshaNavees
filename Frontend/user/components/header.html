@@ -1,0 +1,25 @@
+<nav id="main-nav" class="fixed top-0 left-1/2 -translate-x-1/2 w-full z-50 bg-[#030303]/80 backdrop-blur-md border-b border-white/5 transition-all duration-300">
+        <div class="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2 group">
+                <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Blueprint grid lines subtle -->
+                    <rect width="32" height="32" rx="4" fill="transparent"/>
+                    <path d="M16 3L30 27H2L16 3Z" fill="white" opacity="0.9"/>
+                    <circle cx="16" cy="3" r="2.5" fill="#6366f1"/>
+                </svg>
+                <span class="font-semibold text-[15px] tracking-tight text-white">Digital Naqsha <span class="text-indigo-400">Navees</span></span>
+            </a>
+            
+            <div class="hidden md:flex items-center gap-8 text-[13px] font-medium text-zinc-400">
+                <a href="index.html" class="transition-all duration-300 hover:text-indigo-400 hover:drop-shadow-[0_0_10px_rgba(99,102,241,0.8)]">Home</a>
+                <a href="Dashboard.html" id="nav-dashboard" onclick="return requireAuthHref('Dashboard.html')" class="transition-all duration-300 hover:text-indigo-400 hover:drop-shadow-[0_0_10px_rgba(99,102,241,0.8)]">Get Floor Plan</a>
+                <a href="Studio.html" id="nav-studio" onclick="return requireAuthHref('Studio.html')" class="transition-all duration-300 hover:text-indigo-400 hover:drop-shadow-[0_0_10px_rgba(99,102,241,0.8)]">AI Studio</a>
+                <a href="about.html" class="transition-all duration-300 hover:text-indigo-400 hover:drop-shadow-[0_0_10px_rgba(99,102,241,0.8)]">About</a>
+                <a href="contact.html" class="transition-all duration-300 hover:text-indigo-400 hover:drop-shadow-[0_0_10px_rgba(99,102,241,0.8)]">Contact Us</a>
+            </div>
+
+            <div id="auth-buttons" class="flex items-center gap-6">
+                <!-- Populated dynamically by main.js -->
+            </div>
+        </div>
+</nav>

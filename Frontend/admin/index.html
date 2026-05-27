@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Naqsha Admin — system overview, user management, and engine diagnostics for Digital Naqsha Navees.">
+    <title>Dashboard | Naqsha Admin</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="selection:bg-indigo-500/30 selection:text-white font-sans antialiased">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay lg:hidden"></div>
+
+    <div class="admin-layout">
+        
+        <!-- SIDEBAR -->
+        <aside id="admin-sidebar" class="admin-sidebar shadow-2xl lg:shadow-none z-50">
+            <!-- Sidebar Header -->
+            <div class="h-16 flex items-center justify-between px-5 border-b border-[var(--border-color)] shrink-0">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-[var(--border-color)] bg-[var(--sidebar-hover)] flex items-center justify-center shrink-0 relative">
+                        <svg width="16" height="16" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 3L30 27H2L16 3Z" fill="currentColor" opacity="0.9"/>
+                            <circle cx="16" cy="3" r="3" fill="#6366f1"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-[15px] tracking-tight sidebar-logo-text whitespace-nowrap">Naqsha <span class="text-indigo-400">Admin</span></span>
+                </a>
+                <button id="sidebar-close-btn" class="lg:hidden p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Sidebar Navigation -->
+            <nav class="flex-1 overflow-y-auto py-6 px-3 flex flex-col gap-1.5">
+                <p class="px-5 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-2 sidebar-logo-text">Core</p>
+                
+                <a href="index.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                
+                <a href="users.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="users"></i>
+                    <span>Manage Users</span>
+                </a>
+                
+                <a href="queries.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="inbox"></i>
+                    <span>Contact Queries</span>
+                    <div class="ml-auto bg-indigo-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full sidebar-logo-text">3</div>
+                </a>
+
+                <p class="px-5 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-widest mt-6 mb-2 sidebar-logo-text">System</p>
+                
+                <a href="admins.html" class="sidebar-link rounded-lg superadmin-only hidden-nav" style="display: none;">
+                    <i data-lucide="shield"></i>
+                    <span>Manage Admins</span>
+                </a>
+
+                <a href="engine-logs.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="cpu"></i>
+                    <span>Engine Logs</span>
+                </a>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-[var(--border-color)]">
+                <a href="#" class="admin-logout-btn sidebar-link rounded-lg text-rose-500 hover:text-rose-400 hover:bg-rose-500/10 active-rose">
+                    <i data-lucide="log-out"></i>
+                    <span>Exit Admin</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="admin-main bg-[var(--bg-primary)]">
+            
+            <!-- Admin Header -->
+            <header class="admin-header">
+                <div class="flex items-center gap-4">
+                    <button id="mobile-menu-btn" class="lg:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    
+                    <button id="sidebar-toggle" class="hidden lg:flex p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors" title="Toggle Sidebar">
+                        <i data-lucide="panel-left-close" class="w-5 h-5"></i>
+                    </button>
+
+                    <nav class="hidden sm:flex text-[13px] font-medium text-[var(--text-secondary)] items-center gap-2">
+                        <span class="text-[var(--text-primary)] font-semibold">Dashboard</span>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-4 border-l border-[var(--border-color)] pl-6">
+                    <!-- Dark/Light Theme Toggle -->
+                    <button id="theme-toggle" class="theme-toggle-btn" title="Toggle Theme">
+                        <i id="theme-icon" data-lucide="sun" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- User Profile Dropdown Placeholder -->
+                    <div class="flex items-center gap-3 cursor-pointer group">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-[13px] font-semibold text-[var(--text-primary)] leading-tight">Admin User</p>
+                            <p class="text-[11px] font-mono text-emerald-500 uppercase tracking-widest">Superadmin</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-full bg-indigo-500 border-2 border-[var(--bg-surface)] flex items-center justify-center text-white font-bold text-xs shadow-md">
+                            SU
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Auto-Scroll Container -->
+            <div class="admin-content">
+                
+                <!-- Page Title -->
+                <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] mb-1">System Overview</h1>
+                        <p class="text-[13px] text-[var(--text-secondary)]">
+                            Welcome back. Here is the latest diagnostic data for the Naqsha platform.
+                            <span id="dash-last-sync" class="ml-2 inline-flex items-center gap-1 text-[11px] font-mono text-[var(--text-secondary)] opacity-70">
+                                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span id="dash-sync-label">syncing…</span>
+                            </span>
+                        </p>
+                    </div>
+                    <div class="flex gap-3">
+                         <button id="dash-refresh-btn" class="admin-btn admin-btn-ghost text-xs" title="Refresh now">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh
+                        </button>
+                         <button id="dash-export-btn" class="admin-btn admin-btn-ghost text-xs" title="Download a JSON snapshot">
+                            <i data-lucide="download" class="w-4 h-4"></i> Export Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Core Metrics Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    
+                    <!-- Metric 1 -->
+                    <div class="admin-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-[12px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">Total Users</h3>
+                            <div class="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-500">
+                                <i data-lucide="users" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="stat-users" class="text-3xl font-bold tracking-tighter text-[var(--text-primary)]" data-counter="0">0</span>
+                            <span id="stat-users-trend" class="text-[11px] font-bold text-emerald-500 flex items-center"><i data-lucide="trending-up" class="w-3 h-3 mr-0.5"></i> Active</span>
+                        </div>
+                        <p id="stat-users-sub" class="text-[11px] font-medium text-[var(--text-secondary)] mt-1 tracking-wide">—</p>
+                    </div>
+
+                    <!-- Metric 2 -->
+                    <div class="admin-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-[12px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">Blueprints Generated</h3>
+                            <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-500">
+                                <i data-lucide="layers" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="stat-blueprints" class="text-3xl font-bold tracking-tighter text-[var(--text-primary)]" data-counter="0">0</span>
+                            <span id="stat-blueprints-trend" class="text-[11px] font-bold text-emerald-500 flex items-center"><i data-lucide="trending-up" class="w-3 h-3 mr-0.5"></i> Models</span>
+                        </div>
+                        <p id="stat-blueprints-sub" class="text-[11px] font-medium text-[var(--text-secondary)] mt-1 tracking-wide">—</p>
+                    </div>
+
+                    <!-- Metric 3 -->
+                    <div class="admin-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-[12px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">Engine Uptime</h3>
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500">
+                                <i data-lucide="activity" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="stat-uptime" class="text-3xl font-bold tracking-tighter text-[var(--text-primary)]">--</span>
+                            <span class="text-[11px] font-bold text-zinc-500 flex items-center">Stable</span>
+                        </div>
+                        <p id="stat-uptime-sub" class="text-[11px] font-medium text-[var(--text-secondary)] mt-1 tracking-wide">—</p>
+                    </div>
+
+                    <!-- Metric 4 -->
+                    <div class="admin-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-[12px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">Open Queries</h3>
+                            <div class="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-500">
+                                <i data-lucide="inbox" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="stat-queries" class="text-3xl font-bold tracking-tighter text-[var(--text-primary)]" data-counter="0">0</span>
+                            <span id="stat-queries-trend" class="text-[11px] font-bold text-rose-500 flex items-center">Action required</span>
+                        </div>
+                        <p id="stat-queries-sub" class="text-[11px] font-medium text-[var(--text-secondary)] mt-1 tracking-wide">—</p>
+                    </div>
+
+                </div>
+
+                <!-- Secondary Grid -->
+                <div class="admin-dashboard-secondary grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Chart -->
+                    <div class="admin-card p-6 lg:col-span-2 flex flex-col">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <div>
+                                <h2 id="chart-title" class="text-[15px] font-bold tracking-tight text-[var(--text-primary)]">Generation Volume (30 Days)</h2>
+                                <p id="chart-summary" class="text-[11px] font-mono text-[var(--text-secondary)] mt-1">—</p>
+                            </div>
+                            <select id="chart-range" class="admin-input text-xs py-1 px-2 h-8">
+                                <option value="30d">Last 30 Days</option>
+                                <option value="7d">Last 7 Days</option>
+                                <option value="ytd">Year to Date</option>
+                            </select>
+                        </div>
+
+                        <div id="chart-bars" class="admin-chart-bars relative flex-1 min-h-[250px] border border-[var(--border-color)] bg-[rgba(0,0,0,0.02)] rounded-lg flex items-end justify-between p-4 gap-1">
+                            <div class="text-[12px] text-[var(--text-secondary)] m-auto">Loading chart…</div>
+                        </div>
+                        <div id="chart-axis" class="mt-2 flex justify-between px-4 text-[10px] font-mono text-[var(--text-secondary)] opacity-70"></div>
+                    </div>
+
+                    <!-- Recent Activity Feed -->
+                    <div class="admin-card p-6 flex flex-col">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-[15px] font-bold tracking-tight text-[var(--text-primary)]">System Activity</h2>
+                            <a href="queries.html" class="text-xs font-semibold text-indigo-500 hover:text-indigo-400 transition-colors">View All</a>
+                        </div>
+
+                        <div id="activity-feed" class="space-y-6 flex-1">
+                            <div class="text-[12px] text-[var(--text-secondary)]">Loading activity…</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin JS -->
+    <script src="assets/js/admin.js"></script>
+    <script>
+    (function () {
+        const token = localStorage.getItem('dnn_token');
+        const authHeaders = { 'Authorization': 'Bearer ' + token };
+        const REFRESH_MS = 30000;
+
+        const $ = (id) => document.getElementById(id);
+
+        // ---------- helpers ----------
+        function animateNumber(el, to, { duration = 900, suffix = '' } = {}) {
+            if (!el) return;
+            const from = parseFloat(el.dataset.counter || '0');
+            const start = performance.now();
+            const ease = (t) => 1 - Math.pow(1 - t, 3);
+            const isInt = Number.isInteger(to);
+            function frame(now) {
+                const t = Math.min(1, (now - start) / duration);
+                const value = from + (to - from) * ease(t);
+                el.textContent = (isInt ? Math.round(value).toLocaleString() : value.toFixed(1)) + suffix;
+                if (t < 1) requestAnimationFrame(frame);
+                else el.dataset.counter = String(to);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        function relativeTime(iso) {
+            if (!iso) return '';
+            const then = new Date(iso).getTime();
+            if (Number.isNaN(then)) return '';
+            const diff = Math.max(0, Date.now() - then);
+            const s = Math.floor(diff / 1000);
+            if (s < 60) return `${s}s ago`;
+            const m = Math.floor(s / 60);
+            if (m < 60) return `${m} min${m === 1 ? '' : 's'} ago`;
+            const h = Math.floor(m / 60);
+            if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
+            const d = Math.floor(h / 24);
+            if (d < 30) return `${d} day${d === 1 ? '' : 's'} ago`;
+            return new Date(iso).toLocaleDateString();
+        }
+
+        function setSyncLabel(text, ok = true) {
+            const el = $('dash-sync-label');
+            const dot = el?.previousElementSibling;
+            if (el) el.textContent = text;
+            if (dot) {
+                dot.classList.remove('bg-emerald-500', 'bg-rose-500', 'bg-amber-500');
+                dot.classList.add(ok ? 'bg-emerald-500' : 'bg-rose-500');
+            }
+        }
+
+        async function api(path) {
+            const res = await fetch(path, { headers: authHeaders });
+            if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+            return res.json();
+        }
+
+        // ---------- stats ----------
+        async function loadStats() {
+            const data = await api('/api/admin/stats');
+            const { total_users, active_users_week, blueprints_generated, blueprints_week,
+                avg_compute_time, open_queries, urgent_queries, engine_uptime,
+                uptime_pretty, version } = data;
+
+            animateNumber($('stat-users'), total_users || 0);
+            $('stat-users-sub').textContent = active_users_week
+                ? `${active_users_week} active this week`
+                : 'No activity in last 7 days';
+            $('stat-users-trend').innerHTML = active_users_week > 0
+                ? '<i data-lucide="trending-up" class="w-3 h-3 mr-0.5"></i> Active'
+                : '<i data-lucide="minus" class="w-3 h-3 mr-0.5"></i> Steady';
+
+            animateNumber($('stat-blueprints'), blueprints_generated || 0);
+            $('stat-blueprints-sub').textContent = `Avg compute: ${avg_compute_time ? avg_compute_time + 's' : '—'}`;
+            $('stat-blueprints-trend').innerHTML = blueprints_week > 0
+                ? `<i data-lucide="trending-up" class="w-3 h-3 mr-0.5"></i> +${blueprints_week} this wk`
+                : '<i data-lucide="minus" class="w-3 h-3 mr-0.5"></i> Idle';
+
+            $('stat-uptime').textContent = engine_uptime || '—';
+            $('stat-uptime-sub').textContent = `${uptime_pretty || '—'} · v${version || '–'}`;
+
+            animateNumber($('stat-queries'), open_queries || 0);
+            $('stat-queries-sub').textContent = urgent_queries
+                ? `${urgent_queries} urgent priority`
+                : 'No urgent items';
+            $('stat-queries-trend').innerHTML = urgent_queries > 0
+                ? '<i data-lucide="alert-triangle" class="w-3 h-3 mr-0.5"></i> Action required'
+                : '<i data-lucide="check" class="w-3 h-3 mr-0.5"></i> All clear';
+            $('stat-queries-trend').classList.toggle('text-rose-500', urgent_queries > 0);
+            $('stat-queries-trend').classList.toggle('text-emerald-500', urgent_queries === 0);
+
+            // Sidebar badge for queries
+            const queryBadge = document.querySelector('a[href="queries.html"] .ml-auto');
+            if (queryBadge) {
+                queryBadge.textContent = open_queries || 0;
+                queryBadge.style.display = open_queries > 0 ? '' : 'none';
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            return data;
+        }
+
+        // ---------- chart ----------
+        function renderChart(payload) {
+            const container = $('chart-bars');
+            const axis = $('chart-axis');
+            const summary = $('chart-summary');
+            const title = $('chart-title');
+            if (!container) return;
+
+            const buckets = payload.buckets || [];
+            const peak = Math.max(1, payload.peak || 0);
+
+            const titleMap = { '30d': 'Generation Volume (30 Days)', '7d': 'Generation Volume (7 Days)', 'ytd': 'Generation Volume (Year to Date)' };
+            title.textContent = titleMap[payload.range] || 'Generation Volume';
+            summary.textContent = `${payload.total.toLocaleString()} layouts · peak ${peak} / bucket`;
+
+            container.innerHTML = '';
+            buckets.forEach((b, idx) => {
+                const pct = (b.count / peak) * 100;
+                const bar = document.createElement('div');
+                bar.className = 'admin-chart-bar group relative flex-1 min-w-0 rounded-t-md transition-all duration-300';
+                bar.style.height = '0%';
+                bar.style.background = b.count === 0
+                    ? 'transparent'
+                    : 'linear-gradient(180deg, rgba(99,102,241,0.95) 0%, rgba(99,102,241,0.55) 100%)';
+                bar.style.border = b.count === 0 ? '1px dashed var(--border-color)' : 'none';
+                bar.title = `${b.label} · ${b.count} layouts`;
+
+                const tip = document.createElement('span');
+                tip.className = 'admin-chart-tip';
+                tip.textContent = `${b.count}`;
+                bar.appendChild(tip);
+
+                container.appendChild(bar);
+                requestAnimationFrame(() => {
+                    bar.style.height = `${Math.max(pct, b.count === 0 ? 4 : 6)}%`;
+                });
+            });
+
+            // Axis: 5–7 evenly spaced labels
+            axis.innerHTML = '';
+            const stride = Math.max(1, Math.ceil(buckets.length / 7));
+            buckets.forEach((b, idx) => {
+                if (idx % stride !== 0 && idx !== buckets.length - 1) return;
+                const tick = document.createElement('span');
+                tick.textContent = b.label;
+                axis.appendChild(tick);
+            });
+        }
+
+        async function loadChart(range) {
+            const container = $('chart-bars');
+            container.innerHTML = '<div class="text-[12px] text-[var(--text-secondary)] m-auto">Loading…</div>';
+            try {
+                const data = await api(`/api/admin/generation-volume?range=${range}`);
+                renderChart(data);
+                return data;
+            } catch (e) {
+                container.innerHTML = `<div class="text-[12px] text-rose-500 m-auto">Failed to load chart</div>`;
+                console.error(e);
+            }
+        }
+
+        // ---------- activity ----------
+        function renderActivity(events) {
+            const feed = $('activity-feed');
+            if (!feed) return;
+            if (!events.length) {
+                feed.innerHTML = '<div class="text-[12px] text-[var(--text-secondary)]">No recent activity yet.</div>';
+                return;
+            }
+            const toneBg = { indigo: 'bg-indigo-500/10', cyan: 'bg-cyan-500/10', rose: 'bg-rose-500/10', emerald: 'bg-emerald-500/10', amber: 'bg-amber-500/10' };
+            const toneText = { indigo: 'text-indigo-500', cyan: 'text-cyan-500', rose: 'text-rose-500', emerald: 'text-emerald-500', amber: 'text-amber-500' };
+            feed.innerHTML = events.map((e, i) => `
+                <div class="flex gap-4 admin-activity-item" style="animation-delay:${i * 60}ms">
+                    <div class="w-8 h-8 rounded-full ${toneBg[e.tone] || toneBg.indigo} flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="${e.icon}" class="w-4 h-4 ${toneText[e.tone] || toneText.indigo}"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[13px] text-[var(--text-primary)] truncate">${e.message_html}</p>
+                        <p class="text-[11px] text-[var(--text-secondary)] font-mono mt-1">
+                            ${relativeTime(e.timestamp)}${e.meta ? ` · <span class="opacity-70">${e.meta}</span>` : ''}
+                        </p>
+                    </div>
+                </div>`).join('');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        async function loadActivity() {
+            try {
+                const data = await api('/api/admin/activity?limit=8');
+                renderActivity(data.events || []);
+            } catch (e) {
+                $('activity-feed').innerHTML = '<div class="text-[12px] text-rose-500">Failed to load activity</div>';
+                console.error(e);
+            }
+        }
+
+        // ---------- orchestration ----------
+        let chartRange = '30d';
+        let lastSnapshot = {};
+
+        async function refreshAll() {
+            setSyncLabel('syncing…', true);
+            try {
+                const [stats, chart] = await Promise.all([
+                    loadStats(),
+                    loadChart(chartRange),
+                    loadActivity(),
+                ]);
+                lastSnapshot = { stats, chart, range: chartRange, fetched_at: new Date().toISOString() };
+                setSyncLabel(`live · ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, true);
+            } catch (e) {
+                console.error('Dashboard refresh failed', e);
+                setSyncLabel('connection lost', false);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const select = $('chart-range');
+            if (select) {
+                select.addEventListener('change', async (e) => {
+                    chartRange = e.target.value;
+                    await loadChart(chartRange);
+                });
+            }
+
+            const refreshBtn = $('dash-refresh-btn');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', async () => {
+                    refreshBtn.classList.add('admin-spin');
+                    await refreshAll();
+                    setTimeout(() => refreshBtn.classList.remove('admin-spin'), 600);
+                });
+            }
+
+            const exportBtn = $('dash-export-btn');
+            if (exportBtn) {
+                exportBtn.addEventListener('click', () => {
+                    const blob = new Blob([JSON.stringify(lastSnapshot, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `naqsha-dashboard-${new Date().toISOString().slice(0, 10)}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                });
+            }
+
+            refreshAll();
+            setInterval(refreshAll, REFRESH_MS);
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased bg-[#000000]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Describe your plot and rooms — get a thoughtful layout and a clear architectural floor plan drawing.">
+    <title>Floor Plan Studio | Digital Naqsha Navees</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: {
+                fontFamily: { sans: ['Inter','sans-serif'], serif: ['DM Serif Display','Georgia','serif'], mono: ['JetBrains Mono','monospace'] },
+                colors: {
+                    accent: { blue: '#5b5cf1', cyan: '#06b6d4', purple: '#7c3aed', amber: '#f59e0b' }
+                }
+            }}
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="assets/css/styles.css">
+
+    <style>
+        body.studio-page { color: #ededed; background-color: #030303; font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #000000; }
+        ::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; border: 2px solid #000000; }
+        ::-webkit-scrollbar-thumb:hover { background: #404040; }
+
+        .studio-input, .studio-select, .studio-textarea {
+            background-color: #0a0a0a;
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #ededed;
+            border-radius: 8px;
+            padding: 10px 12px;
+            width: 100%;
+            font-size: 13px;
+            transition: border 0.18s ease, box-shadow 0.18s ease;
+        }
+        .studio-input:focus, .studio-select:focus, .studio-textarea:focus {
+            outline: none;
+            border-color: rgba(99,102,241,0.55);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.18);
+        }
+        .studio-toggle {
+            appearance: none;
+            width: 36px; height: 20px;
+            background-color: #1a1a1a;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 999px;
+            position: relative; cursor: pointer;
+            transition: all .2s ease;
+        }
+        .studio-toggle:checked { background-color: #6366f1; border-color: #818cf8; }
+        .studio-toggle::before {
+            content: ''; position: absolute; top: 1px; left: 1px;
+            width: 16px; height: 16px; background-color: #fff; border-radius: 50%;
+            transition: transform .2s ease;
+        }
+        .studio-toggle:checked::before { transform: translateX(16px); }
+
+        .stage-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 10px; border-radius: 999px;
+            font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            color: #a1a1aa;
+            transition: all .25s ease;
+        }
+        .stage-pill[data-state="running"] {
+            background: linear-gradient(120deg, rgba(99,102,241,0.18), rgba(6,182,212,0.18));
+            border-color: rgba(99,102,241,0.45);
+            color: #c7d2fe;
+        }
+        .stage-pill[data-state="done"] {
+            background: rgba(16,185,129,0.12);
+            border-color: rgba(16,185,129,0.4);
+            color: #6ee7b7;
+        }
+        .stage-pill[data-state="error"] {
+            background: rgba(239,68,68,0.12);
+            border-color: rgba(239,68,68,0.4);
+            color: #fca5a5;
+        }
+        .stage-pill .dot {
+            width: 6px; height: 6px; border-radius: 999px; background: currentColor;
+            opacity: .85;
+        }
+        .stage-pill[data-state="running"] .dot { animation: pulseDot 1.1s ease-in-out infinite; }
+        @keyframes pulseDot { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+
+        .gradient-btn {
+            background: linear-gradient(120deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+            background-size: 220% 220%;
+            color: #fff;
+            transition: background-position .35s ease, transform .15s ease, box-shadow .25s ease;
+            box-shadow: 0 8px 24px rgba(99,102,241,0.28);
+        }
+        .gradient-btn:hover { background-position: 100% 0; transform: translateY(-1px); box-shadow: 0 12px 32px rgba(99,102,241,0.38); }
+        .gradient-btn:active { transform: translateY(0); }
+        .gradient-btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .ghost-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #d4d4d8;
+            transition: all .18s ease;
+        }
+        .ghost-btn:hover { border-color: rgba(99,102,241,0.45); color: #fff; background: rgba(99,102,241,0.08); }
+
+        .blueprint-canvas {
+            background: repeating-linear-gradient(0deg, rgba(99,102,241,0.06) 0px, rgba(99,102,241,0.06) 1px, transparent 1px, transparent 24px),
+                        repeating-linear-gradient(90deg, rgba(99,102,241,0.06) 0px, rgba(99,102,241,0.06) 1px, transparent 1px, transparent 24px),
+                        radial-gradient(900px 600px at 30% 30%, rgba(99,102,241,0.08), transparent 60%),
+                        #050505;
+        }
+
+        .json-viewer {
+            background: #050505;
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            padding: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.55;
+            color: #d4d4d8;
+            max-height: 360px;
+            overflow: auto;
+            white-space: pre;
+        }
+        .json-viewer .k { color: #93c5fd; }
+        .json-viewer .s { color: #fcd34d; }
+        .json-viewer .n { color: #f472b6; }
+        .json-viewer .b { color: #6ee7b7; }
+
+        .room-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 9px; border-radius: 999px;
+            font-size: 11px; font-weight: 600;
+            background: rgba(99,102,241,0.12);
+            border: 1px solid rgba(99,102,241,0.25);
+            color: #c7d2fe;
+        }
+        .room-chip.outdoor { background: rgba(16,185,129,0.10); border-color: rgba(16,185,129,0.28); color: #6ee7b7; }
+        .room-chip.bath    { background: rgba(6,182,212,0.10);  border-color: rgba(6,182,212,0.28);  color: #67e8f9; }
+        .room-chip.kitchen { background: rgba(245,158,11,0.10); border-color: rgba(245,158,11,0.28); color: #fbbf24; }
+        .room-chip.opening { background: rgba(244,114,182,0.10); border-color: rgba(244,114,182,0.28); color: #f9a8d4; }
+        .room-chip.master  { background: rgba(124,58,237,0.10); border-color: rgba(124,58,237,0.28); color: #c4b5fd; }
+
+        .panel-card {
+            background: rgba(10,10,10,0.85);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            backdrop-filter: blur(8px);
+        }
+
+        /* Intro — premium, matches site indigo theme */
+        .studio-intro {
+            padding: 1.5rem 1.75rem 1.75rem;
+            margin-bottom: 1.75rem;
+            border-radius: 16px;
+            border: 1px solid rgba(99,102,241,0.14);
+            background: linear-gradient(145deg, rgba(15,15,22,0.98) 0%, rgba(10,10,14,0.95) 50%, rgba(8,8,12,0.98) 100%);
+            box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 20px 50px rgba(0,0,0,0.22);
+        }
+        .studio-intro-eyebrow {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #818cf8;
+        }
+        .studio-intro h1 {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-size: clamp(1.75rem, 4vw, 2.35rem);
+            font-weight: 400;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            color: #f5f5f4;
+            margin-top: 0.35rem;
+        }
+        .studio-intro-lead {
+            font-size: 14px;
+            line-height: 1.65;
+            color: #a1a1aa;
+            max-width: 36rem;
+            margin-top: 0.65rem;
+        }
+        .studio-steps {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem 0.75rem;
+            margin-top: 1.1rem;
+            font-size: 12px;
+            color: #71717a;
+        }
+        .studio-steps .step {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.65rem;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
+            color: #d4d4d8;
+            transition: background .2s, border-color .2s, color .2s;
+        }
+        .studio-steps .step[data-state="running"] {
+            background: rgba(99,102,241,0.14);
+            border-color: rgba(99,102,241,0.4);
+            color: #c7d2fe;
+        }
+        .studio-steps .step[data-state="done"] {
+            background: rgba(16,185,129,0.12);
+            border-color: rgba(16,185,129,0.35);
+            color: #6ee7b7;
+        }
+        .studio-steps .step[data-state="error"] {
+            background: rgba(220,120,110,0.1);
+            border-color: rgba(220,120,110,0.35);
+            color: #f0c4be;
+        }
+        .studio-steps .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.15rem;
+            height: 1.15rem;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.08);
+            color: inherit;
+        }
+        .studio-steps .step[data-state="running"] .step-num { animation: pulseDot 1.1s ease-in-out infinite; }
+        .studio-steps .sep { color: #52525b; user-select: none; }
+
+        .studio-primary-btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #5b5cf1 100%);
+            color: #fff;
+            border: 1px solid rgba(129,140,248,0.35);
+            transition: background .2s, border-color .2s, transform .15s, box-shadow .2s;
+            box-shadow: 0 6px 20px rgba(79,70,229,0.28);
+        }
+        .studio-primary-btn:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #4f46e5 50%, #6366f1 100%);
+            border-color: rgba(165,180,252,0.5);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 28px rgba(79,70,229,0.38);
+        }
+        .studio-primary-btn:active { transform: translateY(0); }
+        .studio-primary-btn[disabled] { opacity: .5; cursor: not-allowed; transform: none; }
+
+        html.light body.studio-page .studio-intro {
+            background: linear-gradient(145deg, #ffffff 0%, #f8faff 45%, #f1f5ff 100%);
+            border-color: rgba(99,102,241,0.18);
+            box-shadow: 0 12px 40px rgba(15,23,42,0.06);
+        }
+        html.light body.studio-page .studio-intro-eyebrow { color: #4f46e5; }
+        html.light body.studio-page .studio-intro h1 { color: #0f172a; }
+        html.light body.studio-page .studio-intro-lead { color: #475569; }
+        html.light body.studio-page .studio-steps { color: #64748b; }
+        html.light body.studio-page .studio-steps .step {
+            background: rgba(255,255,255,0.85);
+            border-color: rgba(99,102,241,0.15);
+            color: #334155;
+        }
+        html.light body.studio-page .studio-steps .step[data-state="running"] {
+            background: rgba(99,102,241,0.12);
+            border-color: rgba(99,102,241,0.35);
+            color: #3730a3;
+        }
+        html.light body.studio-page .studio-steps .step[data-state="done"] {
+            background: rgba(16,185,129,0.1);
+            border-color: rgba(16,185,129,0.35);
+            color: #047857;
+        }
+        html.light body.studio-page .studio-primary-btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            color: #fff;
+            border-color: rgba(99,102,241,0.35);
+            box-shadow: 0 8px 24px rgba(79,70,229,0.22);
+        }
+        html.light body.studio-page .studio-primary-btn:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+        }
+
+        @media (max-width: 1024px) {
+            .studio-grid { grid-template-columns: 1fr !important; }
+        }
+
+        /* =========================================================
+           LIGHT THEME — premium, animated, matches the rest of the site
+           ========================================================= */
+        @keyframes studioAurora {
+            0%, 100% { background-position: 0% 40%, 100% 60%, 50% 100%; }
+            50%      { background-position: 100% 60%, 0% 40%, 50% 0%; }
+        }
+        @keyframes studioOrbA {
+            0%, 100% { transform: translate(-8%, -6%) scale(1);    opacity: .65; }
+            50%      { transform: translate(8%,  6%) scale(1.08);  opacity: .9;  }
+        }
+        @keyframes studioOrbB {
+            0%, 100% { transform: translate(10%, 12%) scale(1);    opacity: .5;  }
+            50%      { transform: translate(-8%, -4%) scale(1.12); opacity: .8;  }
+        }
+
+        /* --- Body / canvas --- */
+        html.light body.studio-page {
+            color: #0f172a;
+            background:
+                radial-gradient(900px 500px at 10% -10%, rgba(99,102,241,0.16), transparent 55%),
+                radial-gradient(700px 400px at 95% 10%,  rgba(6,182,212,0.12),  transparent 60%),
+                linear-gradient(180deg, #f8fbff 0%, #eef3fb 45%, #f6f8fc 100%);
+            background-size: 200% 200%, 200% 200%, 100% 100%;
+            animation: studioAurora 22s ease-in-out infinite;
+            position: relative;
+            overflow-x: hidden;
+        }
+        html.light body.studio-page::before,
+        html.light body.studio-page::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: -1;
+        }
+        html.light body.studio-page::before {
+            top: -180px; left: -160px;
+            width: 480px; height: 480px;
+            background: radial-gradient(closest-side, rgba(99,102,241,0.35), transparent 70%);
+            animation: studioOrbA 18s ease-in-out infinite;
+        }
+        html.light body.studio-page::after {
+            bottom: -200px; right: -180px;
+            width: 540px; height: 540px;
+            background: radial-gradient(closest-side, rgba(6,182,212,0.32), transparent 70%);
+            animation: studioOrbB 22s ease-in-out infinite;
+        }
+
+        /* --- Scrollbar --- */
+        html.light ::-webkit-scrollbar-track { background: #e5e7eb; }
+        html.light ::-webkit-scrollbar-thumb { background: #94a3b8; border: 2px solid #e5e7eb; }
+        html.light ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* --- Page header --- */
+        html.light body.studio-page h1.text-white,
+        html.light body.studio-page h1 { color: #0f172a; }
+        html.light body.studio-page .text-white  { color: #0f172a; }
+        html.light body.studio-page .text-zinc-200 { color: #1e293b; }
+        html.light body.studio-page .text-zinc-300 { color: #334155; }
+        html.light body.studio-page .text-zinc-400 { color: #475569; }
+        html.light body.studio-page .text-zinc-500 { color: #64748b; }
+        html.light body.studio-page .text-zinc-600 { color: #94a3b8; }
+        html.light body.studio-page .text-indigo-400 { color: #4f46e5; }
+        html.light body.studio-page .text-indigo-300 { color: #6366f1; }
+        html.light body.studio-page .text-indigo-200 { color: #4f46e5; }
+        html.light body.studio-page .text-cyan-400 { color: #0891b2; }
+        html.light body.studio-page .text-emerald-400 { color: #059669; }
+        html.light body.studio-page .text-zinc-50 { color: #0f172a; }
+
+        /* "Powered by Gemini" pill */
+        html.light body.studio-page .bg-gradient-to-r.from-indigo-500\/20 {
+            background: linear-gradient(120deg, rgba(99,102,241,0.14), rgba(6,182,212,0.14));
+            border-color: rgba(99,102,241,0.35) !important;
+        }
+
+        /* --- Panel cards (left brief + right output cards) --- */
+        html.light body.studio-page .panel-card {
+            background: #ffffff;
+            border: 1px solid rgba(99,102,241,0.16);
+            box-shadow: 0 12px 36px rgba(15,23,42,0.08), 0 1px 0 rgba(255,255,255,0.9) inset;
+            backdrop-filter: blur(10px);
+        }
+        html.light body.studio-page .border-white\/5 { border-color: rgba(99,102,241,0.10) !important; }
+
+        /* --- Inputs / selects / textareas --- */
+        html.light body.studio-page .studio-input,
+        html.light body.studio-page .studio-select,
+        html.light body.studio-page .studio-textarea {
+            background-color: #f8fafc;
+            border: 1px solid rgba(99,102,241,0.18);
+            color: #0f172a;
+        }
+        html.light body.studio-page .studio-input::placeholder,
+        html.light body.studio-page .studio-textarea::placeholder { color: #94a3b8; }
+        html.light body.studio-page .studio-input:focus,
+        html.light body.studio-page .studio-select:focus,
+        html.light body.studio-page .studio-textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.18);
+            background-color: #ffffff;
+        }
+
+        /* --- Toggles --- */
+        html.light body.studio-page .studio-toggle {
+            background-color: #e2e8f0;
+            border-color: #cbd5e1;
+        }
+        html.light body.studio-page .studio-toggle:checked {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+
+        /* --- Stage pills (idle/running/done/error variants) --- */
+        html.light body.studio-page .stage-pill {
+            background: rgba(99,102,241,0.06);
+            border-color: rgba(99,102,241,0.22);
+            color: #4f46e5;
+        }
+        html.light body.studio-page .stage-pill[data-state="running"] {
+            background: linear-gradient(120deg, rgba(99,102,241,0.18), rgba(6,182,212,0.18));
+            border-color: rgba(99,102,241,0.55);
+            color: #3730a3;
+            box-shadow: 0 4px 14px rgba(99,102,241,0.25);
+        }
+        html.light body.studio-page .stage-pill[data-state="done"] {
+            background: rgba(16,185,129,0.12);
+            border-color: rgba(16,185,129,0.45);
+            color: #047857;
+        }
+        html.light body.studio-page .stage-pill[data-state="error"] {
+            background: rgba(244,63,94,0.10);
+            border-color: rgba(244,63,94,0.45);
+            color: #b91c1c;
+        }
+
+        /* --- Buttons --- */
+        html.light body.studio-page .gradient-btn {
+            box-shadow: 0 10px 28px rgba(99,102,241,0.25), 0 1px 0 rgba(255,255,255,0.5) inset;
+        }
+        html.light body.studio-page .gradient-btn:hover {
+            box-shadow: 0 14px 36px rgba(99,102,241,0.35);
+        }
+        html.light body.studio-page .ghost-btn {
+            background: rgba(255,255,255,0.7);
+            border: 1px solid rgba(99,102,241,0.20);
+            color: #334155;
+        }
+        html.light body.studio-page .ghost-btn:hover {
+            border-color: rgba(99,102,241,0.55);
+            background: rgba(238,242,255,0.95);
+            color: #4338ca;
+        }
+
+        /* --- Blueprint canvas --- */
+        html.light body.studio-page .blueprint-canvas {
+            background:
+                repeating-linear-gradient(0deg,  rgba(99,102,241,0.10) 0px, rgba(99,102,241,0.10) 1px, transparent 1px, transparent 24px),
+                repeating-linear-gradient(90deg, rgba(99,102,241,0.10) 0px, rgba(99,102,241,0.10) 1px, transparent 1px, transparent 24px),
+                radial-gradient(900px 600px at 30% 30%, rgba(99,102,241,0.08), transparent 60%),
+                #f8fbff;
+        }
+        html.light body.studio-page #image-loader {
+            background: rgba(248,251,255,0.78) !important;
+            backdrop-filter: blur(6px);
+        }
+        html.light body.studio-page #image-loader p { color: #334155; }
+        html.light body.studio-page #image-loader .border-indigo-400\/30 {
+            border-color: rgba(99,102,241,0.28);
+        }
+
+        /* Image-stage placeholder square */
+        html.light body.studio-page .bg-indigo-500\/10 {
+            background: rgba(99,102,241,0.10);
+        }
+        html.light body.studio-page .border-indigo-500\/25,
+        html.light body.studio-page .border-indigo-500\/30 {
+            border-color: rgba(99,102,241,0.30);
+        }
+
+        /* --- JSON viewer --- */
+        html.light body.studio-page .json-viewer {
+            background: #fbfcff;
+            border: 1px solid rgba(99,102,241,0.20);
+            color: #1e293b;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+        }
+        html.light body.studio-page .json-viewer .k { color: #1d4ed8; }
+        html.light body.studio-page .json-viewer .s { color: #b45309; }
+        html.light body.studio-page .json-viewer .n { color: #be185d; }
+        html.light body.studio-page .json-viewer .b { color: #047857; }
+
+        /* --- Room chips --- */
+        html.light body.studio-page .room-chip {
+            background: rgba(99,102,241,0.10);
+            border-color: rgba(99,102,241,0.28);
+            color: #4338ca;
+        }
+        html.light body.studio-page .room-chip.outdoor { background: rgba(16,185,129,0.10); border-color: rgba(16,185,129,0.30); color: #047857; }
+        html.light body.studio-page .room-chip.bath    { background: rgba(6,182,212,0.10);  border-color: rgba(6,182,212,0.30);  color: #0e7490; }
+        html.light body.studio-page .room-chip.kitchen { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.32); color: #b45309; }
+        html.light body.studio-page .room-chip.opening { background: rgba(244,114,182,0.10); border-color: rgba(244,114,182,0.30); color: #9d174d; }
+        html.light body.studio-page .room-chip.master  { background: rgba(124,58,237,0.10); border-color: rgba(124,58,237,0.30); color: #6d28d9; }
+
+        /* --- API warning box --- */
+        html.light body.studio-page #api-warning.text-amber-300 {
+            background: rgba(245,158,11,0.08);
+            border-color: rgba(245,158,11,0.40);
+            color: #92400e;
+        }
+        html.light body.studio-page #api-warning.text-rose-300 {
+            background: rgba(244,63,94,0.08);
+            border-color: rgba(244,63,94,0.40);
+            color: #9f1239;
+        }
+    </style>
+</head>
+<body class="studio-page min-h-screen">
+
+    <!-- Reuse global header -->
+    <div data-include="components/header.html"></div>
+
+    <main class="pt-24 pb-12 px-4 sm:px-6 lg:px-10 max-w-[1400px] mx-auto">
+
+        <!-- Page intro -->
+        <header class="studio-intro">
+            <p class="studio-intro-eyebrow">Floor plan studio</p>
+            <h1>Tell us about the home you’re planning.</h1>
+            <p class="studio-intro-lead">
+                Share your plot size, rooms, and any preferences below. We’ll draft a sensible layout first,
+                then turn it into a clear architectural drawing you can save or share.
+            </p>
+            <div class="studio-steps" aria-label="Progress">
+                <span id="stage-1" class="step" data-state="idle"><span class="step-num">1</span> Room layout</span>
+                <span class="sep" aria-hidden="true">→</span>
+                <span id="stage-2" class="step" data-state="idle"><span class="step-num">2</span> Floor plan drawing</span>
+            </div>
+            <p id="model-line" class="sr-only" aria-hidden="true">plan: — · image: —</p>
+        </header>
+
+        <div class="studio-grid grid grid-cols-[420px_1fr] gap-6">
+
+            <!-- LEFT: form -->
+            <aside class="panel-card p-6 self-start">
+                <h2 class="text-[15px] font-semibold tracking-tight text-white mb-1">Your plot &amp; rooms</h2>
+                <p class="text-[13px] text-zinc-500 mb-5 leading-relaxed">Plot size, room counts, and a few extras — that’s all we need.</p>
+
+                <div class="space-y-5 text-[13px]">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[12px] font-medium text-zinc-400 mb-1.5">Plot width (ft)</label>
+                            <input id="plot_width" type="number" min="10" max="500" step="0.5" value="30" class="studio-input">
+                        </div>
+                        <div>
+                            <label class="block text-[12px] font-medium text-zinc-400 mb-1.5">Plot length (ft)</label>
+                            <input id="plot_length" type="number" min="10" max="500" step="0.5" value="60" class="studio-input">
+                        </div>
+                    </div>
+
+                    <div class="border-t border-white/5 pt-4">
+                        <h3 class="text-[12px] font-semibold text-zinc-300 mb-3">Rooms</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div><label class="block text-[11px] text-zinc-500 mb-1">Master Suites</label><input id="master_suites" type="number" min="0" max="10" value="1" class="studio-input"></div>
+                            <div><label class="block text-[11px] text-zinc-500 mb-1">Bedrooms</label><input id="bedrooms" type="number" min="0" max="20" value="3" class="studio-input"></div>
+                            <div><label class="block text-[11px] text-zinc-500 mb-1">Bathrooms</label><input id="bathrooms" type="number" min="0" max="20" value="2" class="studio-input"></div>
+                            <div><label class="block text-[11px] text-zinc-500 mb-1">Living Areas</label><input id="living_areas" type="number" min="0" max="10" value="1" class="studio-input"></div>
+                            <div><label class="block text-[11px] text-zinc-500 mb-1">Kitchens</label><input id="kitchens" type="number" min="0" max="10" value="1" class="studio-input"></div>
+                            <div><label class="block text-[11px] text-zinc-500 mb-1">Dining</label><input id="dining_rooms" type="number" min="0" max="10" value="1" class="studio-input"></div>
+                            <div><label class="block text-[11px] text-zinc-500 mb-1">Store Rooms</label><input id="store_rooms" type="number" min="0" max="10" value="0" class="studio-input"></div>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-white/5 pt-4">
+                        <h3 class="text-[12px] font-semibold text-zinc-300 mb-3">Extras</h3>
+                        <div class="grid grid-cols-2 gap-x-3 gap-y-2.5">
+                            <label class="flex items-center justify-between"><span class="text-[12px] text-zinc-300">Open concept</span><input id="open_concept" type="checkbox" class="studio-toggle"></label>
+                            <label class="flex items-center justify-between"><span class="text-[12px] text-zinc-300">Garage</span><input id="garage" type="checkbox" class="studio-toggle" checked></label>
+                            <label class="flex items-center justify-between"><span class="text-[12px] text-zinc-300">Front lawn</span><input id="lawn" type="checkbox" class="studio-toggle"></label>
+                            <label class="flex items-center justify-between"><span class="text-[12px] text-zinc-300">Terrace</span><input id="terrace" type="checkbox" class="studio-toggle"></label>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-white/5 pt-4">
+                        <label class="flex items-center justify-between gap-3 cursor-pointer">
+                            <span class="text-[12px] text-zinc-300">Set layout grid manually</span>
+                            <input id="use_grid" type="checkbox" class="studio-toggle">
+                        </label>
+                        <div id="grid-options" class="hidden mt-3 grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[12px] font-medium text-zinc-400 mb-1.5">Grid width</label>
+                                <input id="grid_width" type="number" min="3" max="14" value="6" class="studio-input">
+                            </div>
+                            <div>
+                                <label class="block text-[12px] font-medium text-zinc-400 mb-1.5">Grid height</label>
+                                <input id="grid_height" type="number" min="3" max="14" value="6" class="studio-input">
+                            </div>
+                            <p class="col-span-2 text-[11px] text-zinc-500 leading-relaxed">Optional. If your grid is too small for the room count, we enlarge it automatically.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2 pt-2">
+                        <button id="btn-generate" class="studio-primary-btn w-full px-4 py-3 rounded-lg text-[14px] font-semibold flex items-center justify-center gap-2">
+                            <i data-lucide="pen-line" class="w-4 h-4 opacity-90"></i>
+                            Create my floor plan
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btn-json-only" class="ghost-btn px-3 py-2.5 rounded-lg text-[12px] font-semibold flex items-center justify-center gap-2">
+                                <i data-lucide="list-tree" class="w-3.5 h-3.5"></i> Layout only
+                            </button>
+                            <button id="btn-image-only" class="ghost-btn px-3 py-2.5 rounded-lg text-[12px] font-semibold flex items-center justify-center gap-2" disabled>
+                                <i data-lucide="image" class="w-3.5 h-3.5"></i> Re-render image
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="api-warning" class="hidden text-[11px] font-mono text-amber-300 bg-amber-500/5 border border-amber-500/25 rounded-lg p-3 leading-relaxed">
+                        <span id="api-warning-text">
+                            GEMINI_API_KEY is not set in Backend/.env. Get one at
+                            <a href="https://aistudio.google.com/apikey" target="_blank" class="underline">aistudio.google.com/apikey</a>
+                            and restart the server.
+                        </span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- RIGHT: output -->
+            <section class="flex flex-col gap-6">
+
+                <!-- Image / canvas -->
+                <div class="panel-card overflow-hidden">
+                    <div class="flex items-center justify-between px-5 py-3 border-b border-white/5">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="layout-panel-top" class="w-4 h-4 text-indigo-400"></i>
+                            <h2 class="text-[14px] font-semibold tracking-tight text-white">Your drawing</h2>
+                            <span id="image-meta" class="text-[11px] text-zinc-500">ready when you are</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="btn-download" class="ghost-btn px-3 py-1.5 rounded text-[11px] font-semibold flex items-center gap-1.5" disabled>
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> PNG
+                            </button>
+                            <button id="btn-save" class="ghost-btn px-3 py-1.5 rounded text-[11px] font-semibold flex items-center gap-1.5" disabled>
+                                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> Save
+                            </button>
+                        </div>
+                    </div>
+                    <div id="image-stage" class="blueprint-canvas relative aspect-[4/3] flex items-center justify-center">
+                        <div id="image-placeholder" class="text-center px-6">
+                            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 mb-4">
+                                <i data-lucide="home" class="w-6 h-6 text-indigo-300"></i>
+                            </div>
+                            <p class="text-[14px] text-zinc-300 font-semibold">Your floor plan will appear here</p>
+                            <p class="text-[12px] text-zinc-500 mt-1.5 max-w-md mx-auto">Fill in your plot details on the left, then choose <span class="text-indigo-300 font-medium">Create my floor plan</span>.</p>
+                        </div>
+                        <img id="image-result" class="hidden w-full h-full object-contain" alt="Generated floor plan">
+                        <div id="image-loader" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-[#030303]/70 backdrop-blur-sm">
+                            <div class="w-10 h-10 rounded-full border-2 border-indigo-400/30 border-t-indigo-400 animate-spin"></div>
+                            <p id="loader-label" class="text-[12px] font-mono text-zinc-300 mt-4">working…</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plan summary + JSON viewer -->
+                <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+                    <div class="panel-card p-5 xl:col-span-2">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="text-[14px] font-bold tracking-tight text-white flex items-center gap-2">
+                                <i data-lucide="boxes" class="w-4 h-4 text-cyan-400"></i> Plan summary
+                            </h2>
+                            <span id="plan-meta" class="text-[11px] font-mono text-zinc-500">—</span>
+                        </div>
+                        <div id="plan-chips" class="flex flex-wrap gap-2">
+                            <span class="text-[12px] text-zinc-500">Plan room chips appear here once Stage 1 finishes.</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-card p-5 xl:col-span-3">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="text-[14px] font-bold tracking-tight text-white flex items-center gap-2">
+                                <i data-lucide="braces" class="w-4 h-4 text-emerald-400"></i> Layout JSON
+                            </h2>
+                            <button id="btn-copy-json" class="ghost-btn px-2.5 py-1 rounded text-[11px] font-semibold flex items-center gap-1.5" disabled>
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                            </button>
+                        </div>
+                        <pre id="json-viewer" class="json-viewer">// run a generation to populate this</pre>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <div data-include="components/footer.html"></div>
+
+    <!-- Header / footer loader + auth helper -->
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/studio.js"></script>
+    <script>
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    </script>
+</body>
+</html>

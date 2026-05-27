@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Naqsha Admin — live engine logs for DXF generation jobs, system events, and performance diagnostics.">
+    <title>Engine Logs | Naqsha Admin</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Configuration -->
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } }
+        };
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="assets/css/admin.css">
+    
+    <style>
+        /* Engine log specific styles */
+        .log-line {
+            transition: background-color 0.2s;
+        }
+        .log-line:hover {
+            background-color: var(--sidebar-hover);
+        }
+        .log-line-success { border-left: 2px solid #10b981; }
+        .log-line-error { border-left: 2px solid #ef4444; }
+        .log-line-warn { border-left: 2px solid #f59e0b; }
+        .log-line-info { border-left: 2px solid #3b82f6; }
+    </style>
+</head>
+<body class="selection:bg-indigo-500/30 selection:text-white font-sans antialiased">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay lg:hidden"></div>
+
+    <div class="admin-layout">
+        
+        <!-- SIDEBAR -->
+        <aside id="admin-sidebar" class="admin-sidebar shadow-2xl lg:shadow-none z-50">
+            <!-- Sidebar Header -->
+            <div class="h-16 flex items-center justify-between px-5 border-b border-[var(--border-color)] shrink-0">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-[var(--border-color)] bg-[var(--sidebar-hover)] flex items-center justify-center shrink-0 relative">
+                        <svg width="16" height="16" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 3L30 27H2L16 3Z" fill="currentColor" opacity="0.9"/>
+                            <circle cx="16" cy="3" r="3" fill="#6366f1"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-[15px] tracking-tight sidebar-logo-text whitespace-nowrap">Naqsha <span class="text-indigo-400">Admin</span></span>
+                </a>
+                <button id="sidebar-close-btn" class="lg:hidden p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Sidebar Navigation -->
+            <nav class="flex-1 overflow-y-auto py-6 px-3 flex flex-col gap-1.5">
+                <p class="px-5 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-2 sidebar-logo-text">Core</p>
+                
+                <a href="index.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                
+                <a href="users.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="users"></i>
+                    <span>Manage Users</span>
+                </a>
+                
+                <a href="queries.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="inbox"></i>
+                    <span>Contact Queries</span>
+                    <div class="ml-auto bg-indigo-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full sidebar-logo-text">3</div>
+                </a>
+
+                <p class="px-5 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-widest mt-6 mb-2 sidebar-logo-text">System</p>
+                
+                <a href="admins.html" class="sidebar-link rounded-lg superadmin-only hidden-nav" style="display: none;">
+                    <i data-lucide="shield"></i>
+                    <span>Manage Admins</span>
+                </a>
+
+                <a href="engine-logs.html" class="sidebar-link active rounded-lg">
+                    <i data-lucide="cpu"></i>
+                    <span>Engine Logs</span>
+                </a>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-[var(--border-color)]">
+                <a href="../user/index.html" class="sidebar-link rounded-lg text-rose-500 hover:text-rose-400 hover:bg-rose-500/10 active-rose">
+                    <i data-lucide="log-out"></i>
+                    <span>Exit Admin</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="admin-main bg-[var(--bg-primary)]">
+            
+            <!-- Admin Header -->
+            <header class="admin-header">
+                <div class="flex items-center gap-4">
+                    <button id="mobile-menu-btn" class="lg:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    
+                    <button id="sidebar-toggle" class="hidden lg:flex p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors" title="Toggle Sidebar">
+                        <i data-lucide="panel-left-close" class="w-5 h-5"></i>
+                    </button>
+
+                    <nav class="hidden sm:flex text-[13px] font-medium text-[var(--text-secondary)] items-center gap-2">
+                        <a href="index.html" class="hover:text-[var(--text-primary)] transition-colors">Dashboard</a>
+                        <span class="text-xs">/</span>
+                        <span class="text-[var(--text-primary)] font-semibold">Engine Logs</span>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-4 border-l border-[var(--border-color)] pl-6">
+                    <button id="theme-toggle" class="theme-toggle-btn" title="Toggle Theme">
+                        <i id="theme-icon" data-lucide="sun" class="w-5 h-5"></i>
+                    </button>
+
+                    <div class="flex items-center gap-3 cursor-pointer group">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-[13px] font-semibold text-[var(--text-primary)] leading-tight">Admin User</p>
+                            <p class="text-[11px] font-mono text-emerald-500 uppercase tracking-widest">Superadmin</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-full bg-indigo-500 border-2 border-[var(--bg-surface)] flex items-center justify-center text-white font-bold text-xs shadow-md">
+                            SU
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="admin-content flex flex-col h-full">
+                
+                <!-- Page Header -->
+                <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] mb-1 flex items-center gap-3">
+                            <i data-lucide="terminal" class="w-6 h-6 text-indigo-500"></i> Naqsha Gen-Engine
+                        </h1>
+                        <p class="text-[13px] text-[var(--text-secondary)]">Live feed of deterministic geometry generation tasks and platform system events.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="admin-btn admin-btn-ghost text-xs">
+                            <i data-lucide="filter" class="w-4 h-4"></i> Filter
+                        </button>
+                        <button class="admin-btn admin-btn-ghost text-xs text-rose-500 hover:bg-rose-500/10 border border-[var(--border-color)]">
+                            <i data-lucide="trash" class="w-4 h-4"></i> Purge Logs
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Feed Console -->
+                <div class="admin-card flex-1 flex flex-col overflow-hidden">
+                    
+                    <!-- Console Toolbar -->
+                    <div class="p-3 border-b border-[var(--border-color)] bg-[rgba(0,0,0,0.02)] flex justify-between items-center shrink-0">
+                        <div class="flex gap-2 text-[11px] font-mono font-bold text-[var(--text-secondary)] uppercase items-center">
+                            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                            System Polling: Live
+                        </div>
+                        <div class="flex gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-zinc-700/50"></span>
+                            <span class="w-3 h-3 rounded-full bg-zinc-700/50"></span>
+                            <span class="w-3 h-3 rounded-full bg-zinc-700/50"></span>
+                        </div>
+                    </div>
+
+                    <!-- Console Feed Area -->
+                    <div class="flex-1 overflow-y-auto bg-[var(--bg-primary)] p-4 font-mono text-[12px] md:text-[13px] leading-relaxed">
+                        
+                        <!-- Log Entry: Info -->
+                        <div class="log-line log-line-info p-3 mb-2 flex flex-col md:flex-row md:items-start gap-2 text-[var(--text-secondary)]">
+                            <div class="shrink-0 w-[140px] text-zinc-500">[2026-03-15 11:42:01]</div>
+                            <div class="shrink-0 w-[60px] font-bold text-blue-500">INFO</div>
+                            <div class="flex-1"><span class="text-[var(--text-primary)]">System Boot</span> - Naqsha Core API v2.4 initialized on Node worker-pool-alpha.</div>
+                        </div>
+
+                        <!-- Log Entry: Success Generation -->
+                        <div class="log-line log-line-success p-3 mb-2 flex flex-col md:flex-row md:items-start gap-2 text-[var(--text-secondary)]">
+                            <div class="shrink-0 w-[140px] text-zinc-500">[2026-03-15 11:42:15]</div>
+                            <div class="shrink-0 w-[60px] font-bold text-emerald-500">SUCCESS</div>
+                            <div class="flex-1">
+                                <span class="text-[var(--text-primary)]">Generation Job Completed: DXF_REQ_902</span>
+                                <div class="mt-2 p-3 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded shadow-inner text-[11px]">
+                                    <span class="text-indigo-400">User:</span> std_usr_4492 <br>
+                                    <span class="text-indigo-400">Params:</span> Area 2400ft², Ratio 2:3, Beds 3, Baths 2, Master 1 <br>
+                                    <span class="text-indigo-400">Compute Time:</span> 2.14s <br>
+                                    <span class="text-emerald-400">Status: Output saved to /vol/dxf/DXF_REQ_902.dxf</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Log Entry: Warning -->
+                        <div class="log-line log-line-warn p-3 mb-2 flex flex-col md:flex-row md:items-start gap-2 text-[var(--text-secondary)]">
+                            <div class="shrink-0 w-[140px] text-zinc-500">[2026-03-15 11:45:33]</div>
+                            <div class="shrink-0 w-[60px] font-bold text-amber-500">WARN</div>
+                            <div class="flex-1"><span class="text-[var(--text-primary)]">Rate Limit Approaching</span> - User 'ent_usr_11' has requested 45 generations in the last hour (Limit: 50/hr).</div>
+                        </div>
+
+                        <!-- Log Entry: Error -->
+                        <div class="log-line log-line-error p-3 mb-2 flex flex-col md:flex-row md:items-start gap-2 text-[var(--text-secondary)]">
+                            <div class="shrink-0 w-[140px] text-zinc-500">[2026-03-15 11:48:12]</div>
+                            <div class="shrink-0 w-[60px] font-bold text-rose-500">ERROR</div>
+                            <div class="flex-1">
+                                <span class="text-[var(--text-primary)]">Generation Job Failed: DXF_REQ_903</span>
+                                <div class="mt-2 text-rose-400 border border-rose-500/20 bg-rose-500/5 p-2 rounded">
+                                    TopologyConflictException: Impossible spatial allocation. (Beds: 12 inside Area: 500ft²)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Log Entry: Success Generation -->
+                        <div class="log-line log-line-success p-3 mb-2 flex flex-col md:flex-row md:items-start gap-2 text-[var(--text-secondary)]">
+                            <div class="shrink-0 w-[140px] text-zinc-500">[2026-03-15 11:51:05]</div>
+                            <div class="shrink-0 w-[60px] font-bold text-emerald-500">SUCCESS</div>
+                            <div class="flex-1">
+                                <span class="text-[var(--text-primary)]">Generation Job Completed: DXF_REQ_904</span>
+                                <div class="mt-2 p-3 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded shadow-inner text-[11px]">
+                                    <span class="text-indigo-400">User:</span> pro_usr_772 <br>
+                                    <span class="text-indigo-400">Params:</span> Area 4500ft², Open Layout enabled <br>
+                                    <span class="text-indigo-400">Compute Time:</span> 3.8s <br>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Blinking Cursor -->
+                        <div class="p-3 mb-2">
+                            <span class="inline-block w-2.5 h-4 bg-[var(--text-secondary)] animate-pulse align-middle"></span>
+                        </div>
+                        
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin JS -->
+    <script src="assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+fastapi[all]
+uvicorn
+sqlalchemy
+psycopg2-binary
+pydantic-settings
+python-jose[cryptography]
+passlib
+gradio-client
+google-genai
+pillow

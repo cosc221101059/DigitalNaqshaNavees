@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth antialiased bg-[#030303]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Generate professional architectural floor plans in seconds with Digital Naqsha Navees — the AI-powered blueprint engine.">
+    <title>Digital Naqsha Navees — AI Floor Plan Generator</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        background: '#030303',
+                        panel: '#0a0a0a',
+                        border: 'rgba(255, 255, 255, 0.08)',
+                        subtle: 'rgba(255, 255, 255, 0.03)',
+                        accent: {
+                            blue: '#4f46e5',
+                            blueGlow: 'rgba(79, 70, 229, 0.15)',
+                            cyan: '#06b6d4',
+                            purple: '#7c3aed'
+                        }
+                    },
+                    backgroundImage: {
+                        'grid-pattern': 'linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px)',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="home-page selection:bg-accent-blue/30 selection:text-white font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION (Loaded via JS) -->
+    <div data-include="components/header.html"></div>
+
+    <!-- VIEW: LANDING PAGE -->
+    <div id="view-landing" class="block w-full flex-1">
+        <main class="relative z-10 pt-32 pb-24 px-4 sm:px-6 flex flex-col items-center">
+
+            <!-- HERO SECTION -->
+            <section class="w-full max-w-[1200px] flex flex-col items-center text-center gap-8 mb-32">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-indigo-500/20 bg-indigo-500/10 text-indigo-400 text-[11px] font-mono tracking-wide scale-in">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.8)] animate-pulse"></span>
+                    Naqsha Engine v1.0 is live
+                </div>
+
+                <h1 class="text-6xl sm:text-7xl lg:text-[5.5rem] font-bold leading-[1.05] tracking-tighter text-white max-w-4xl fade-in-up stagger-1">
+                    <span class="text-indigo-400 gradient-animate bg-clip-text text-transparent">Intelligence </span> <span>in</span> <br class="hidden sm:block"/> every line drawn.
+                </h1>
+                
+                <p class="text-[17px] text-zinc-400 max-w-2xl leading-relaxed fade-in-up stagger-2">
+                   Generate professional architectural floor plans in seconds. Input your plot dimensions, set your requirements, and let Digital Naqsha Navees handle the drafting.
+                </p>
+
+                <div class="flex items-center gap-4 mt-2 fade-in-up stagger-3">
+                    <button onclick="navigate('signup')" class="px-6 py-3 text-sm font-medium text-black bg-white border border-transparent rounded-full hover:bg-zinc-200 transition-all flex items-center gap-2 btn-pulse hover-glow">
+                        Open Workspace <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                   
+                </div>
+
+                <!-- Interactive App Preview Box -->
+                <div class="hero-preview w-full mt-16 rounded-2xl border border-white/10 bg-[#0a0a0a] overflow-hidden flex flex-col lg:flex-row shadow-[0_0_50px_rgba(0,0,0,0.5)] text-left fade-in-up stagger-4 hover-lift">
+                    <!-- Left: Telemetry UI -->
+                    <div class="hero-preview-left w-full lg:w-[320px] border-b lg:border-b-0 lg:border-r border-white/10 p-6 flex flex-col justify-between font-mono bg-[#070707]">
+                        <div class="space-y-8">
+                            <div class="flex items-center justify-between text-[10px] text-indigo-400 tracking-widest font-bold">
+                                <span class="flex items-center gap-2">
+                                    <i data-lucide="activity" class="w-3 h-3"></i> LIVE TELEMETRY
+                                </span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                            </div>
+                            <hr class="border-white/5">
+                            <div class="space-y-5">
+                                <h3 class="text-[10px] text-zinc-500 tracking-widest uppercase">Geometry Target</h3>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-[11px] text-zinc-400">
+                                        <span>Boundary Area</span>
+                                        <span class="text-white font-medium">2,400 <span class="text-zinc-600">ft²</span></span>
+                                    </div>
+                                    <input type="range" class="telemetry-slider blue-track" value="60">
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-[11px] text-zinc-400">
+                                        <span>Complexity</span>
+                                        <span class="text-white font-medium">4 <span class="text-zinc-600">Rooms</span></span>
+                                    </div>
+                                    <input type="range" class="telemetry-slider purple-track" value="40">
+                                </div>
+                            </div>
+                            <hr class="border-white/5">
+                            <div class="space-y-4">
+                                <h3 class="text-[10px] text-zinc-500 tracking-widest uppercase mb-4">Active Heuristics</h3>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] text-zinc-400">Load Bearing Align</span>
+                                    <span class="telemetry-pill active-blue">TRUE</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] text-zinc-400">Plumbing Cluster</span>
+                                    <span class="telemetry-pill active-blue">OPTIMIZED</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] text-zinc-400">Zoning Protocol</span>
+                                    <span class="telemetry-pill active-outline">OPEN_CONCEPT</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t border-white/5 space-y-1.5 text-[10px] text-zinc-600 font-mono">
+                            <p>> Injecting geometric constraints...</p>
+                            <p>> Resolving topological conflicts...</p>
+                            <p>> Constructing vector paths...</p>
+                            <p class="text-white">> <span class="text-indigo-400">Output_Render_v2.DXF generated</span> <span class="inline-block w-1.5 h-3 bg-white ml-1 animate-pulse"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Blueprint Render Canvas -->
+                    <div class="hero-preview-right flex-1 min-h-[400px] lg:min-h-[500px] relative flex items-center justify-center p-8 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+CjxwYXRoIGQ9Ik00MCAwaC00MHY0MGg0MHpNMSAxSDM5VjM5SDF6IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDIpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz4KPC9zdmc+')]">
+                        <div class="hero-preview-dim-tag absolute top-4 right-4 px-2 py-1 border border-white/10 rounded text-[9px] font-mono text-zinc-500 bg-black/50 backdrop-blur z-10">
+                            OUTPUT_RENDER_V2.DXF
+                        </div>
+
+                        <div class="relative w-full max-w-[550px] aspect-[4/3]">
+                            <svg viewBox="0 0 500 400" class="hero-preview-svg w-full h-full overflow-visible">
+                                <g class="hero-dimension text-zinc-600 font-mono text-[9px]">
+                                    <line x1="50" y1="20" x2="450" y2="20" stroke="currentColor" stroke-width="1" />
+                                    <line x1="50" y1="15" x2="50" y2="25" stroke="currentColor" stroke-width="1" />
+                                    <line x1="450" y1="15" x2="450" y2="25" stroke="currentColor" stroke-width="1" />
+                                    <rect x="230" y="10" width="40" height="20" fill="#0a0a0a" />
+                                    <text x="250" y="23" fill="currentColor" text-anchor="middle">42' - 0"</text>
+                                </g>
+
+                                <g class="hero-dimension text-zinc-600 font-mono text-[9px]">
+                                    <line x1="470" y1="50" x2="470" y2="350" stroke="currentColor" stroke-width="1" />
+                                    <line x1="465" y1="50" x2="475" y2="50" stroke="currentColor" stroke-width="1" />
+                                    <line x1="465" y1="350" x2="475" y2="350" stroke="currentColor" stroke-width="1" />
+                                    <rect x="460" y="180" width="20" height="40" fill="#0a0a0a" />
+                                    <text x="473" y="200" fill="currentColor" text-anchor="middle" transform="rotate(270 473 200)">28' - 0"</text>
+                                </g>
+
+                                <g class="group cursor-pointer">
+                                    <rect x="50" y="50" width="160" height="140" class="hero-room-rect fill-transparent stroke-white/40 group-hover:fill-indigo-500/10 group-hover:stroke-indigo-400 transition-all duration-300" stroke-width="1.5" />
+                                    <text x="130" y="115" class="hero-room-title fill-white font-sans font-bold text-[12px] text-anchor-middle tracking-widest group-hover:fill-indigo-300 transition-colors">MASTER</text>
+                                    <text x="130" y="135" class="hero-room-sub fill-zinc-500 font-mono text-[9px] text-anchor-middle group-hover:fill-indigo-400/70 transition-colors">16x14</text>
+                                </g>
+
+                                <g class="group cursor-pointer">
+                                    <rect x="50" y="190" width="160" height="80" class="hero-room-rect fill-transparent stroke-white/40 group-hover:fill-indigo-500/10 group-hover:stroke-indigo-400 transition-all duration-300" stroke-width="1.5" />
+                                    <text x="130" y="225" class="hero-room-title fill-white font-sans font-bold text-[12px] text-anchor-middle tracking-widest group-hover:fill-indigo-300 transition-colors">BATH</text>
+                                    <text x="130" y="245" class="hero-room-sub fill-zinc-500 font-mono text-[9px] text-anchor-middle group-hover:fill-indigo-400/70 transition-colors">16x8</text>
+                                </g>
+
+                                <g class="group cursor-pointer">
+                                    <rect x="210" y="50" width="240" height="200" class="hero-room-rect fill-transparent stroke-white/40 group-hover:fill-indigo-500/10 group-hover:stroke-indigo-400 transition-all duration-300" stroke-width="1.5" />
+                                    <text x="330" y="145" class="hero-room-title fill-white font-sans font-bold text-[12px] text-anchor-middle tracking-widest group-hover:fill-indigo-300 transition-colors">LIVING AREA</text>
+                                    <text x="330" y="165" class="hero-room-sub fill-zinc-500 font-mono text-[9px] text-anchor-middle group-hover:fill-indigo-400/70 transition-colors">24x20</text>
+                                </g>
+
+                                <g class="group cursor-pointer">
+                                    <rect x="210" y="250" width="240" height="100" class="hero-room-rect fill-transparent stroke-white/40 group-hover:fill-indigo-500/10 group-hover:stroke-indigo-400 transition-all duration-300" stroke-width="1.5" />
+                                    <text x="330" y="295" class="hero-room-title fill-white font-sans font-bold text-[12px] text-anchor-middle tracking-widest group-hover:fill-indigo-300 transition-colors">KITCHEN</text>
+                                    <text x="330" y="315" class="hero-room-sub fill-zinc-500 font-mono text-[9px] text-anchor-middle group-hover:fill-indigo-400/70 transition-colors">24x10</text>
+                                </g>
+
+                                <circle cx="210" cy="190" r="4" class="fill-[#818cf8]" style="filter: drop-shadow(0 0 6px rgba(129, 140, 248, 0.8));" />
+                                <circle cx="450" cy="350" r="3" class="fill-[#818cf8]" style="filter: drop-shadow(0 0 4px rgba(129, 140, 248, 0.8));" />
+                            </svg>
+                            <div class="absolute inset-0 bg-indigo-500/5 mix-blend-screen pointer-events-none"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- WORKFLOW / HOW IT WORKS SECTION -->
+            <section id="workflow" class="w-full max-w-[1200px] mb-32 border-t border-white/10 pt-24 reveal">
+                <div class="mb-16 text-center">
+                    <h2 class="text-4xl font-bold tracking-tight text-white mb-4">
+                        How It Works In <span class="text-indigo-400 gradient-animate bg-clip-text text-transparent">3 Steps.</span>
+                    </h2>
+                    <p class="text-[15px] text-zinc-400 max-w-2xl mx-auto">
+                        Skip the blank canvas syndrome. Use our deterministic AI to lay the perfect mathematical foundation for your next project.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Step 1 -->
+                    <div class="rounded-[2rem] border border-white/10 bg-[#0a0a0a] p-8 flex flex-col relative overflow-hidden group hover:border-white/20 transition-all hover-lift hover-glow">
+                        <div class="text-[80px] font-bold text-white/[0.03] absolute -top-4 -right-2 pointer-events-none transition-transform group-hover:scale-110 duration-500 float">01</div>
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-8 bounce-in stagger-1">
+                            <i data-lucide="sliders" class="w-5 h-5 text-indigo-400"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-3">Define Constraints</h3>
+                        <p class="text-sm text-zinc-400 leading-relaxed">Input your lot boundary, required square footage, specific room quantities, and any locked dimensions using our intuitive parameter UI.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="rounded-[2rem] border border-white/10 bg-[#0a0a0a] p-8 flex flex-col relative overflow-hidden group hover:border-white/20 transition-all hover-lift hover-glow">
+                        <div class="text-[80px] font-bold text-white/[0.03] absolute -top-4 -right-2 pointer-events-none transition-transform group-hover:scale-110 duration-500 float-delayed">02</div>
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-8 bounce-in stagger-2">
+                            <i data-lucide="cpu" class="w-5 h-5 text-cyan-400"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-3">Engine Computes</h3>
+                        <p class="text-sm text-zinc-400 leading-relaxed">Naqsha evaluates thousands of topological permutations per second, instantly filtering for load-bearing alignments and proper zoning.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="rounded-[2rem] border border-white/10 bg-[#0a0a0a] p-8 flex flex-col relative overflow-hidden group hover:border-white/20 transition-all hover-lift hover-glow">
+                        <div class="text-[80px] font-bold text-white/[0.03] absolute -top-4 -right-2 pointer-events-none transition-transform group-hover:scale-110 duration-500 float">03</div>
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mb-8 bounce-in stagger-3">
+                            <i data-lucide="download" class="w-5 h-5 text-purple-400"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-3">Export & Detail</h3>
+                        <p class="text-sm text-zinc-400 leading-relaxed">Review, edit, and download your high-resolution floor plans. Add your specific architectural stylings, fenestrations, and fine details on a flawless base.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FEATURES / COMPUTE SECTION -->
+            <section id="platform" class="w-full max-w-[1200px] mb-32 reveal">
+                <div class="mb-12">
+                    <h2 class="text-4xl font-bold tracking-tight text-white mb-4">
+                        Architectural compute.
+                    </h2>
+                    <p class="text-[15px] text-zinc-400 max-w-xl">
+                        We replaced manual drafting with deterministic AI. Describe your constraints, and let the engine resolve the geometry in real-time.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Feature 1: Deterministic Gen (Large) -->
+                    <div class="md:col-span-2 rounded-[2rem] border border-white/10 bg-[#0a0a0a] p-8 md:p-10 flex flex-col justify-between relative overflow-hidden group hover-lift hover-glow">
+                        <div class="w-12 h-12 rounded-xl border border-indigo-500/20 flex items-center justify-center bg-indigo-500/5 mb-20 md:mb-32 shadow-[0_0_15px_rgba(79,70,229,0.1)]">
+                            <i data-lucide="cpu" class="w-6 h-6 text-indigo-400"></i>
+                        </div>
+                        <div class="relative z-10 max-w-md">
+                            <h3 class="text-2xl font-semibold text-white mb-3 tracking-tight">Deterministic Generation</h3>
+                            <p class="text-[15px] text-zinc-400 leading-relaxed">Unlike standard image generators, Naqsha produces mathematically sound vector coordinates. Walls align perfectly. Thickness is calculated instantly.</p>
+                        </div>
+                        <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/4 opacity-60 group-hover:opacity-100 transition-opacity duration-500">
+                            <svg width="250" height="250" viewBox="0 0 100 100" class="text-indigo-500/40">
+                                <rect x="25" y="25" width="50" height="50" fill="none" stroke="currentColor" stroke-width="0.5" stroke-dasharray="2 2" />
+                                <line x1="25" y1="25" x2="75" y2="75" stroke="currentColor" stroke-width="0.5" />
+                                <line x1="75" y1="25" x2="25" y2="75" stroke="currentColor" stroke-width="0.5" />
+                                <circle cx="25" cy="25" r="2.5" fill="#6366f1" />
+                                <circle cx="75" cy="25" r="2.5" fill="#6366f1" />
+                                <circle cx="25" cy="75" r="2.5" fill="#6366f1" />
+                                <circle cx="75" cy="75" r="2.5" fill="#6366f1" />
+                                <circle cx="50" cy="50" r="2.5" fill="#6366f1" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Feature 2: Smart Space Planning (Small) -->
+                    <div class="col-span-1 rounded-[2rem] border border-white/10 bg-[#0a0a0a] p-8 md:p-10 flex flex-col justify-between relative overflow-hidden group hover-lift hover-glow">
+                        <div class="w-12 h-12 rounded-xl border border-cyan-500/20 flex items-center justify-center bg-cyan-500/5 mb-20 md:mb-32 shadow-[0_0_15px_rgba(6,182,212,0.1)]">
+                            <i data-lucide="layout" class="w-6 h-6 text-cyan-400"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Smart Space Planning</h3>
+                            <p class="text-[15px] text-zinc-400 leading-relaxed">Automatically generate optimal layouts and fixture placements based on ergonomic standards and spatial flow.</p>
+                        </div>
+                        <div class="absolute -bottom-6 -right-6 opacity-40 group-hover:opacity-100 transition-opacity duration-500">
+                            <svg width="180" height="180" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="3" y1="9" x2="21" y2="9"></line>
+                                <line x1="9" y1="21" x2="9" y2="9"></line>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Feature 3: Parametric Control (Small) -->
+                    <div class="col-span-1 rounded-[2rem] border border-white/10 bg-[#0a0a0a] p-8 md:p-10 flex flex-col justify-between relative overflow-hidden group hover-lift hover-glow">
+                        <div class="w-12 h-12 rounded-xl border border-indigo-400/20 flex items-center justify-center bg-indigo-400/5 mb-20 md:mb-32 shadow-[0_0_15px_rgba(129,140,248,0.1)]">
+                            <i data-lucide="sliders-horizontal" class="w-6 h-6 text-indigo-400"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Parametric Control</h3>
+                            <p class="text-[15px] text-zinc-400 leading-relaxed">Lock specific room dimensions while letting the AI optimize the surrounding corridor topology.</p>
+                        </div>
+                        <div class="absolute bottom-6 left-6 opacity-30 group-hover:opacity-80 transition-opacity duration-500">
+                            <svg width="140" height="140" viewBox="0 0 100 100" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2">
+                                <path d="M 0 30 L 0 0 L 30 0" />
+                                <path d="M 70 0 L 100 0 L 100 30" />
+                                <path d="M 0 70 L 0 100 L 30 100" />
+                                <path d="M 70 100 L 100 100 L 100 70" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Feature 4: Zoning Intelligence (Large, split) -->
+                    <div class="md:col-span-2 rounded-[2rem] border border-white/10 bg-[#0a0a0a] flex flex-col md:flex-row overflow-hidden relative group hover-lift hover-glow">
+                        <div class="p-8 md:p-10 flex-1 flex flex-col justify-between z-10">
+                            <div class="w-12 h-12 rounded-xl border border-indigo-400/20 flex items-center justify-center bg-indigo-400/5 mb-12 shadow-[0_0_15px_rgba(129,140,248,0.1)]">
+                                <i data-lucide="layers" class="w-6 h-6 text-indigo-400"></i>
+                            </div>
+                            <div class="max-w-xs">
+                                <h3 class="text-2xl font-semibold text-white mb-3 tracking-tight">Zoning Intelligence</h3>
+                                <p class="text-[15px] text-zinc-400 leading-relaxed">The engine inherently understands public vs. private zoning. Bathrooms cluster near plumbing walls; bedrooms isolate from living areas automatically.</p>
+                            </div>
+                        </div>
+                        <div class="flex-1 p-8 bg-[#050505] flex items-center justify-center border-t md:border-t-0 md:border-l border-white/5">
+                            <div class="grid grid-cols-3 grid-rows-3 gap-2.5 w-full max-w-[280px]">
+                                <div class="col-span-1 row-span-1 rounded-md border border-white/5 bg-[#0a0a0a]"></div>
+                                <div class="col-span-2 row-span-1 rounded-md bg-[#1a1636] border border-[#2e2660] flex items-center px-4 shadow-[0_0_15px_rgba(26,22,54,0.5)]">
+                                    <span class="text-[9px] font-mono font-bold text-[#8b7fe8] uppercase tracking-widest">Public Zone</span>
+                                </div>
+                                <div class="col-span-1 row-span-2 rounded-md bg-[#051f20] border border-[#0d3f40] flex items-end p-3 relative overflow-hidden shadow-[0_0_15px_rgba(5,31,32,0.5)]">
+                                    <span class="text-[9px] font-mono font-bold text-[#2dd4bf] uppercase tracking-widest relative z-10">Wet</span>
+                                </div>
+                                <div class="col-span-2 row-span-1 rounded-md border border-white/10 bg-[#0a0a0a] flex items-center px-4">
+                                    <span class="text-[9px] font-mono font-bold text-zinc-500 uppercase tracking-widest">Private</span>
+                                </div>
+                                <div class="col-span-1 row-span-1 rounded-md border border-white/5 bg-[#0a0a0a]"></div>
+                                <div class="col-span-1 row-span-1 rounded-md border border-white/5 bg-[#0a0a0a]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             
+
+            <!-- WHY CHOOSE & LOGOS -->
+            <section id="why-choose" class="w-full max-w-[1000px] mb-32 border-t border-white/10 pt-16 reveal">
+                <!-- Logos -->
+               
+
+                <!-- WHY CHOOSE SECTION -->
+                <div class="text-center mb-16 mt-16">
+                    <h2 class="text-4xl font-bold tracking-tight text-white mb-4">
+                        Why Choose Digital Naqsha Navees
+                    </h2>
+                    <div class="w-24 h-1 bg-indigo-500 mx-auto rounded-full mb-6 shadow-[0_0_15px_rgba(99,102,241,0.5)]"></div>
+                    <p class="text-[15px] text-zinc-400 max-w-2xl mx-auto">
+                        We combine traditional drafting principles with cutting-edge artificial intelligence to deliver unparalleled results.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Feature 1 -->
+                    <div class="bg-[#0a0a0a] p-8 rounded-2xl border border-white/10 text-center hover-lift hover-glow transition-all duration-300 group">
+                        <div class="w-14 h-14 mx-auto bg-indigo-500/10 rounded-full border border-indigo-500/20 flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(99,102,241,0.1)] group-hover:bg-indigo-500/20 transition-colors">
+                            <i data-lucide="zap" class="w-6 h-6 text-indigo-400"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-white mb-3 tracking-tight">Lightning Fast</h4>
+                        <p class="text-sm text-zinc-400 leading-relaxed">
+                            Get complete floor plans in seconds, not weeks.
+                        </p>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="bg-[#0a0a0a] p-8 rounded-2xl border border-white/10 text-center hover-lift hover-glow transition-all duration-300 group">
+                        <div class="w-14 h-14 mx-auto bg-cyan-500/10 rounded-full border border-cyan-500/20 flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(6,182,212,0.1)] group-hover:bg-cyan-500/20 transition-colors">
+                            <i data-lucide="brain" class="w-6 h-6 text-cyan-400"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-white mb-3 tracking-tight">Smart AI</h4>
+                        <p class="text-sm text-zinc-400 leading-relaxed">
+                            Powered by advanced neural networks trained on real data.
+                        </p>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="bg-[#0a0a0a] p-8 rounded-2xl border border-white/10 text-center hover-lift hover-glow transition-all duration-300 group">
+                        <div class="w-14 h-14 mx-auto bg-purple-500/10 rounded-full border border-purple-500/20 flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(168,85,247,0.1)] group-hover:bg-purple-500/20 transition-colors">
+                            <i data-lucide="shield-check" class="w-6 h-6 text-purple-400"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-white mb-3 tracking-tight">Accurate</h4>
+                        <p class="text-sm text-zinc-400 leading-relaxed">
+                            Precise dimensions and structurally logical room placements.
+                        </p>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="bg-[#0a0a0a] p-8 rounded-2xl border border-white/10 text-center hover-lift hover-glow transition-all duration-300 group">
+                        <div class="w-14 h-14 mx-auto bg-emerald-500/10 rounded-full border border-emerald-500/20 flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(16,185,129,0.1)] group-hover:bg-emerald-500/20 transition-colors">
+                            <i data-lucide="clock" class="w-6 h-6 text-emerald-400"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-white mb-3 tracking-tight">Time Saving</h4>
+                        <p class="text-sm text-zinc-400 leading-relaxed">
+                            Skip the tedious initial drafting phase entirely.
+                        </p>
+                    </div>
+                </div>
+                
+            </section>
+
+            <!-- ENHANCED FAQ SECTION -->
+            <section class="w-full max-w-[800px] mb-32 flex flex-col items-center">
+              
+              
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold tracking-tight text-white mb-4">Frequently Asked Questions</h2>
+                    <p class="text-zinc-400 text-sm max-w-lg mx-auto">Everything you need to know about the product and billing.</p>
+                </div>
+
+                <div class="w-full flex flex-col gap-2">
+
+                    <!-- FAQ 2 -->
+                    <div class="border-b border-white/10 pb-4 mt-2">
+                        <input type="checkbox" id="faq2" class="hidden faq-toggle">
+                        <label for="faq2" class="flex items-center justify-between cursor-pointer group">
+                            <span class="text-[15px] font-medium text-zinc-300 group-hover:text-white transition-colors">Can I lock specific rooms to exact dimensions?</span>
+                            <i data-lucide="plus" class="w-4 h-4 text-zinc-500 plus-icon transition-transform duration-300"></i>
+                        </label>
+                        <div class="faq-content">
+                            <p class="text-[14px] text-zinc-500 leading-relaxed pr-8">Absolutely. Using Parametric Control, you can lock a Master Bedroom to exactly 16x18, and the engine will organically route corridors and other rooms around that fixed constraint to ensure your highest priority spaces are preserved.</p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 3 -->
+                    <div class="border-b border-white/10 pb-4 mt-2">
+                        <input type="checkbox" id="faq3" class="hidden faq-toggle">
+                        <label for="faq3" class="flex items-center justify-between cursor-pointer group">
+                            <span class="text-[15px] font-medium text-zinc-300 group-hover:text-white transition-colors">Does it understand load-bearing structural logic?</span>
+                            <i data-lucide="plus" class="w-4 h-4 text-zinc-500 plus-icon transition-transform duration-300"></i>
+                        </label>
+                        <div class="faq-content">
+                            <p class="text-[14px] text-zinc-500 leading-relaxed pr-8">Our v2.0 heuristics align major walls to create continuous structural spans automatically. It avoids placing floating walls on the second story that don't carry down to a beam or wall below, minimizing complex engineering requirements downstream.</p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 4 (New) -->
+                    <div class="border-b border-white/10 pb-4 mt-2">
+                        <input type="checkbox" id="faq5" class="hidden faq-toggle">
+                        <label for="faq5" class="flex items-center justify-between cursor-pointer group">
+                            <span class="text-[15px] font-medium text-zinc-300 group-hover:text-white transition-colors">What happens if I need a non-standard lot shape?</span>
+                            <i data-lucide="plus" class="w-4 h-4 text-zinc-500 plus-icon transition-transform duration-300"></i>
+                        </label>
+                        <div class="faq-content">
+                            <p class="text-[14px] text-zinc-500 leading-relaxed pr-8">Our boundary tool allows you to input exact vertex coordinates or draw custom polygons. The generation algorithm will conform the interior layout to respect the outer perimeter and local setback lines.</p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 5 -->
+                    <div class="border-b border-white/10 pb-4 mt-2">
+                        <input type="checkbox" id="faq4" class="hidden faq-toggle">
+                        <label for="faq4" class="flex items-center justify-between cursor-pointer group">
+                            <span class="text-[15px] font-medium text-zinc-300 group-hover:text-white transition-colors">Can I train the AI on my firm's past projects?</span>
+                            <i data-lucide="plus" class="w-4 h-4 text-zinc-500 plus-icon transition-transform duration-300"></i>
+                        </label>
+                        <div class="faq-content">
+                            <p class="text-[14px] text-zinc-500 leading-relaxed pr-8">This feature is available on our Enterprise tier. We provide a secure pipeline to ingest your past DXF files to fine-tune the topological output to match your firm's specific style, corridor widths, and preferred zoning adjacencies.</p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 6 (New) -->
+                    <div class="border-b border-white/10 pb-4 mt-2">
+                        <input type="checkbox" id="faq6" class="hidden faq-toggle">
+                        <label for="faq6" class="flex items-center justify-between cursor-pointer group">
+                            <span class="text-[15px] font-medium text-zinc-300 group-hover:text-white transition-colors">Is there a limit to how many floors it can generate?</span>
+                            <i data-lucide="plus" class="w-4 h-4 text-zinc-500 plus-icon transition-transform duration-300"></i>
+                        </label>
+                        <div class="faq-content">
+                            <p class="text-[14px] text-zinc-500 leading-relaxed pr-8">Currently, Digital Naqsha Navees v1.0 optimizes for single and double-story residential properties. We are rolling out multi-family and mid-rise commercial logic in Q3 of this year.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="w-full text-center pb-20">
+
+                 <div class="mb-24 flex flex-col items-center">
+                    <p class="text-[10px] font-mono text-zinc-500 uppercase tracking-[0.2em] mb-8 fade-in-up">Powering modern architectural workflows</p>
+                    <div class="flex flex-wrap items-center justify-center gap-10 md:gap-16 opacity-40 grayscale fade-in-up stagger-1">
+                        <div class="flex items-center gap-2 font-semibold text-white"><i data-lucide="hexagon" class="w-4 h-4"></i> VERTEX</div>
+                        <div class="flex items-center gap-2 font-bold text-white"><i data-lucide="triangle" class="w-4 h-4"></i> PRISMA</div>
+                        <div class="flex items-center gap-2 font-mono text-white"><i data-lucide="box" class="w-4 h-4"></i> OMNLARC</div>
+                        <div class="flex items-center gap-2 font-bold tracking-widest text-white"><i data-lucide="scan" class="w-4 h-4"></i> SPATIAL</div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <div data-include="components/footer.html"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

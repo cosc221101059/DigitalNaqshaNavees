@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Naqsha Admin — manage registered users, roles, and platform access.">
+    <title>Manage Users | Naqsha Admin</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="selection:bg-indigo-500/30 selection:text-white font-sans antialiased">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay lg:hidden"></div>
+
+    <div class="admin-layout">
+        
+        <!-- SIDEBAR -->
+        <aside id="admin-sidebar" class="admin-sidebar shadow-2xl lg:shadow-none z-50">
+            <!-- Sidebar Header -->
+            <div class="h-16 flex items-center justify-between px-5 border-b border-[var(--border-color)] shrink-0">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-[var(--border-color)] bg-[var(--sidebar-hover)] flex items-center justify-center shrink-0 relative">
+                        <svg width="16" height="16" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 3L30 27H2L16 3Z" fill="currentColor" opacity="0.9"/>
+                            <circle cx="16" cy="3" r="3" fill="#6366f1"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-[15px] tracking-tight sidebar-logo-text whitespace-nowrap">Naqsha <span class="text-indigo-400">Admin</span></span>
+                </a>
+                <button id="sidebar-close-btn" class="lg:hidden p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Sidebar Navigation -->
+            <nav class="flex-1 overflow-y-auto py-6 px-3 flex flex-col gap-1.5">
+                <p class="px-5 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-2 sidebar-logo-text">Core</p>
+                
+                <a href="index.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                
+                <a href="users.html" class="sidebar-link active rounded-lg">
+                    <i data-lucide="users"></i>
+                    <span>Manage Users</span>
+                </a>
+                
+                <a href="queries.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="inbox"></i>
+                    <span>Contact Queries</span>
+                    <div class="ml-auto bg-indigo-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full sidebar-logo-text">3</div>
+                </a>
+
+                <p class="px-5 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-widest mt-6 mb-2 sidebar-logo-text">System</p>
+                
+                <a href="admins.html" class="sidebar-link rounded-lg superadmin-only hidden-nav" style="display: none;">
+                    <i data-lucide="shield"></i>
+                    <span>Manage Admins</span>
+                </a>
+
+                <a href="engine-logs.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="cpu"></i>
+                    <span>Engine Logs</span>
+                </a>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-[var(--border-color)]">
+                <a href="#" class="admin-logout-btn sidebar-link rounded-lg text-rose-500 hover:text-rose-400 hover:bg-rose-500/10 active-rose">
+                    <i data-lucide="log-out"></i>
+                    <span>Exit Admin</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="admin-main bg-[var(--bg-primary)]">
+            
+            <!-- Admin Header -->
+            <header class="admin-header">
+                <div class="flex items-center gap-4">
+                    <button id="mobile-menu-btn" class="lg:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    
+                    <button id="sidebar-toggle" class="hidden lg:flex p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors" title="Toggle Sidebar">
+                        <i data-lucide="panel-left-close" class="w-5 h-5"></i>
+                    </button>
+
+                    <nav class="hidden sm:flex text-[13px] font-medium text-[var(--text-secondary)] items-center gap-2">
+                        <a href="index.html" class="hover:text-[var(--text-primary)] transition-colors">Dashboard</a>
+                        <span class="text-xs">/</span>
+                        <span class="text-[var(--text-primary)] font-semibold">Users</span>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-4 border-l border-[var(--border-color)] pl-6">
+                    <button id="theme-toggle" class="theme-toggle-btn" title="Toggle Theme">
+                        <i id="theme-icon" data-lucide="sun" class="w-5 h-5"></i>
+                    </button>
+
+                    <div class="flex items-center gap-3 cursor-pointer group">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-[13px] font-semibold text-[var(--text-primary)] leading-tight">Admin User</p>
+                            <p class="text-[11px] font-mono text-emerald-500 uppercase tracking-widest">Superadmin</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-full bg-indigo-500 border-2 border-[var(--bg-surface)] flex items-center justify-center text-white font-bold text-xs shadow-md">
+                            SU
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="admin-content">
+                
+                <!-- Page Header -->
+                <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] mb-1">User Directory</h1>
+                        <p class="text-[13px] text-[var(--text-secondary)]">Manage registered accounts, update subscription tiers, and oversee platform access.</p>
+                    </div>
+                    <div class="flex gap-3">
+                         <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"></i>
+                            <input type="text" placeholder="Search users by name or email..." class="admin-input pl-9 w-full sm:w-64 text-sm bg-[var(--bg-surface)]">
+                         </div>
+                    </div>
+                </div>
+
+                <!-- Users Data Table -->
+                <div class="admin-card overflow-hidden">
+                    
+                    <!-- Table Actions Bar -->
+                    <div class="p-4 border-b border-[var(--border-color)] flex justify-between items-center bg-[var(--bg-surface)]">
+                        <div class="flex items-center gap-4 text-[13px] text-[var(--text-secondary)]">
+                            <button class="flex items-center gap-1 hover:text-[var(--text-primary)] transition-colors">
+                                <i data-lucide="filter" class="w-4 h-4"></i> Filter
+                            </button>
+                            <span class="w-px h-4 bg-[var(--border-color)]"></span>
+                            <span>Showing 1-5 of 12,450 users</span>
+                        </div>
+                        <button class="admin-btn admin-btn-ghost text-xs">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Columns
+                        </button>
+                    </div>
+
+                    <!-- Responsive Table Wrapper -->
+                    <div class="overflow-x-auto">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-12"><input type="checkbox" class="rounded border-[var(--border-color)] bg-transparent"></th>
+                                    <th>User Info</th>
+                                    <th>Workspace Tier</th>
+                                    <th>Join Date</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <tr>
+                                    <td colspan="6" class="text-center p-8 text-[var(--text-secondary)]">
+                                        <div class="flex justify-center items-center flex-col gap-2">
+                                            <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+                                            <span>Loading users...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Table Pagination -->
+                    <div class="p-4 border-t border-[var(--border-color)] flex justify-between items-center bg-[var(--bg-surface)]">
+                        <button class="admin-btn admin-btn-ghost text-xs" disabled>Previous</button>
+                        <div class="flex items-center gap-1 text-[13px] font-medium">
+                            <button class="w-8 h-8 rounded-md bg-[var(--sidebar-active)] text-indigo-500 flex items-center justify-center">1</button>
+                            <button class="w-8 h-8 rounded-md hover:bg-[var(--sidebar-hover)] text-[var(--text-secondary)] flex items-center justify-center transition-colors">2</button>
+                            <button class="w-8 h-8 rounded-md hover:bg-[var(--sidebar-hover)] text-[var(--text-secondary)] flex items-center justify-center transition-colors">3</button>
+                            <span class="text-[var(--text-secondary)]">...</span>
+                            <button class="w-8 h-8 rounded-md hover:bg-[var(--sidebar-hover)] text-[var(--text-secondary)] flex items-center justify-center transition-colors">42</button>
+                        </div>
+                        <button class="admin-btn admin-btn-ghost text-xs">Next</button>
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin JS -->
+    <script src="assets/js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('dnn_token');
+            const tbody = document.getElementById('users-table-body');
+            
+            async function loadUsers() {
+                try {
+                    const res = await fetch('/api/users/', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    if (res.ok) {
+                        const users = await res.json();
+                        renderUsers(users);
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-rose-500 p-8">Failed to load users</td></tr>';
+                    }
+                } catch(e) {
+                    console.error(e);
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-rose-500 p-8">Network error</td></tr>';
+                }
+            }
+
+            window.deleteUser = async function(id) {
+                if(!confirm('Are you sure you want to permanently delete this account?')) return;
+                try {
+                    const res = await fetch(`/api/users/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    if(res.ok || res.status === 204) {
+                        loadUsers();
+                    } else {
+                        alert('Could not delete user. Make sure you have the correct privileges.');
+                    }
+                } catch(e) {
+                    console.error(e);
+                    alert('Network error.');
+                }
+            }
+
+            function renderUsers(users) {
+                if(users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-[var(--text-secondary)] p-8">No users found.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = '';
+                users.forEach(u => {
+                    const initials = u.name.substring(0, 2).toUpperCase();
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><input type="checkbox" class="rounded border-[var(--border-color)] bg-transparent"></td>
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-cyan-500/20 text-cyan-600 flex items-center justify-center font-bold text-xs shrink-0">${initials}</div>
+                                <div>
+                                    <p class="text-[14px] font-semibold text-[var(--text-primary)]">${u.name}</p>
+                                    <p class="text-[12px] text-[var(--text-secondary)]">${u.email}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flex items-center gap-1.5 opacity-50">
+                                <span class="text-[var(--text-secondary)]">Standard</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-[13px] font-mono text-[var(--text-secondary)]">ID: ${u.id}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-active capitalize">${u.role || 'user'}</span>
+                        </td>
+                        <td class="text-right">
+                            <button onclick="deleteUser(${u.id})" class="p-1.5 text-[var(--text-secondary)] hover:text-rose-500 transition-colors" title="Delete User">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                lucide.createIcons();
+            }
+
+            loadUsers();
+        });
+    </script>
+</body>
+</html>

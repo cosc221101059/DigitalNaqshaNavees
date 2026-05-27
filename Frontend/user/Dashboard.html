@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased bg-[#000000]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Digital Naqsha Navees workspace — configure parameters and generate architectural floor plans with the Naqsha AI engine.">
+    <title>Workspace | Digital Naqsha Navees</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        background: '#000000',
+                        panel: '#0a0a0a',
+                        border: 'rgba(255, 255, 255, 0.08)',
+                        subtle: 'rgba(255, 255, 255, 0.03)',
+                        accent: {
+                            blue: '#5b5cf1',
+                            blueHover: '#4f46e5',
+                            cyan: '#06b6d4',
+                            purple: '#7c3aed'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <link rel="stylesheet" href="assets/css/styles.css">
+
+    <style>
+        body { color: #ededed; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #000000; }
+        ::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; border: 2px solid #000000; }
+        ::-webkit-scrollbar-thumb:hover { background: #404040; }
+
+        .modern-toggle {
+            appearance: none;
+            width: 36px;
+            height: 20px;
+            background-color: #1a1a1a;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 999px;
+            position: relative;
+            cursor: pointer;
+            outline: none;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .modern-toggle::after {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 1px;
+            width: 16px;
+            height: 16px;
+            background-color: #888;
+            border-radius: 50%;
+            transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1), background-color 0.3s;
+        }
+        .modern-toggle:checked {
+            background-color: #5b5cf1;
+            border-color: #5b5cf1;
+        }
+        .modern-toggle:checked::after {
+            transform: translateX(16px);
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .blueprint-room { cursor: pointer; }
+        .blueprint-room .room-bg { transition: fill 0.3s ease; }
+        .blueprint-room .room-border { transition: stroke 0.3s ease; }
+        .blueprint-room .room-text, .blueprint-room .room-subtext { transition: fill 0.3s ease; }
+        
+        .blueprint-room:hover .room-bg { fill: rgba(91, 92, 241, 0.15); }
+        .blueprint-room:hover .room-border { stroke: #818cf8; }
+        .blueprint-room:hover .room-text { fill: #c7d2fe; }
+        .blueprint-room:hover .room-subtext { fill: #a5b4fc; }
+
+        input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active{
+            -webkit-box-shadow: 0 0 0 30px #0a0a0a inset !important;
+            -webkit-text-fill-color: white !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .animate-scan { animation: scan 2s linear infinite; }
+
+        html.light body.dashboard-page input:-webkit-autofill,
+        html.light body.dashboard-page input:-webkit-autofill:hover,
+        html.light body.dashboard-page input:-webkit-autofill:focus,
+        html.light body.dashboard-page input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 30px #ffffff inset !important;
+            -webkit-text-fill-color: #0f172a !important;
+        }
+        html.light body.dashboard-page .modern-toggle {
+            background-color: #dbeafe;
+            border-color: rgba(37, 99, 235, 0.25);
+        }
+        html.light body.dashboard-page .modern-toggle::after { background-color: #475569; }
+        html.light body.dashboard-page .modern-toggle:checked {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+    </style>
+</head>
+<body class="dashboard-page selection:bg-accent-blue/30 selection:text-white font-sans antialiased min-h-screen flex flex-col bg-[#000000]">
+
+    <div data-include="components/header.html"></div>
+
+    <div class="flex-1 flex flex-col pt-16">
+        <header class="h-14 border-b border-white/10 flex items-center justify-between px-4 sm:px-6 shrink-0 bg-[#050505] z-30 relative">
+        <div class="flex items-center gap-4">
+        
+        </div>
+
+        <div class="flex items-center gap-4">
+           
+            <button class="px-4 py-1.5 text-[13px] font-medium text-white bg-transparent border border-white/10 hover:bg-white/5 rounded-full transition-all flex items-center gap-2 hover-glow">
+                <i data-lucide="download" class="w-4 h-4"></i> Export PNG
+            </button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden min-h-[800px]">
+
+        <aside class="w-full md:w-[280px] lg:w-[320px] border-r border-white/10 bg-[#070707] flex flex-col shrink-0 z-30 relative">
+            
+            <div class="p-5 border-b border-white/5 bg-[#0a0a0a]">
+                <h2 class="text-xs font-bold text-white tracking-widest uppercase flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-400"></i> Generator Params
+                </h2>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 space-y-8">
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-[11px] font-semibold text-zinc-400 tracking-widest uppercase">Boundary Box</h3>
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-600 cursor-help" title="Define the physical limits of the generation"></i>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-2">
+                            <label class="text-[11px] text-zinc-500">Plot Width (ft)</label>
+                            <input type="number" id="input-width" value="40" oninput="updateDerivedDims()" class="w-full bg-[#030303] border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none font-mono transition-colors">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[11px] text-zinc-500">Plot Length (ft)</label>
+                            <input type="number" id="input-length" value="60" oninput="updateDerivedDims()" class="w-full bg-[#030303] border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none font-mono transition-colors">
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-indigo-500/5 border border-indigo-500/20 rounded-lg shadow-[inset_0_1px_4px_rgba(0,0,0,0.5)]">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-[10px] text-indigo-400 font-mono tracking-widest uppercase">Total Area</span>
+                            <span class="flex h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
+                        </div>
+                        <div class="text-sm font-mono text-white tracking-wide" id="derived-dims">
+                            2400 sq. ft
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-white/5">
+
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-[11px] font-semibold text-zinc-400 tracking-widest uppercase">Required Rooms</h3>
+                        <span class="text-[10px] text-zinc-600 font-mono uppercase tracking-widest" id="room-total">8 Rooms</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] text-zinc-500">Master Suites</label>
+                            <input type="number" id="req-master" value="1" min="0" oninput="updateRoomTotal()" class="w-full bg-[#030303] border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none font-mono">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] text-zinc-500">Bedrooms</label>
+                            <input type="number" id="req-beds" value="3" min="0" oninput="updateRoomTotal()" class="w-full bg-[#030303] border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none font-mono">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] text-zinc-500">Bathrooms</label>
+                            <input type="number" id="req-baths" value="2" min="1" oninput="updateRoomTotal()" class="w-full bg-[#030303] border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none font-mono">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] text-zinc-500">Living Areas</label>
+                            <input type="number" id="req-living" value="1" min="1" oninput="updateRoomTotal()" class="w-full bg-[#030303] border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none font-mono">
+                        </div>
+                        <div class="space-y-1.5 col-span-2">
+                            <label class="text-[11px] text-zinc-500">Kitchens</label>
+                            <input type="number" id="req-kitchen" value="1" min="1" oninput="updateRoomTotal()" class="w-full bg-[#030303] border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none font-mono">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] text-zinc-500">Dining Rooms</label>
+                            <input type="number" id="req-dining" value="0" min="0" oninput="updateRoomTotal()" class="w-full bg-[#030303] border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none font-mono">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] text-zinc-500">Store Rooms</label>
+                            <input type="number" id="req-store" value="0" min="0" oninput="updateRoomTotal()" class="w-full bg-[#030303] border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-white/5">
+
+                <div class="space-y-5 pb-4">
+                    <h3 class="text-[11px] font-semibold text-zinc-400 tracking-widest uppercase">Additional Elements</h3>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 rounded-lg border border-white/5 bg-[#030303]">
+                            <span class="text-[13px] font-medium text-white">Open Concept Layout</span>
+                            <input type="checkbox" id="t-kitchen" checked class="modern-toggle">
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 rounded-lg border border-white/5 bg-[#030303]">
+                            <span class="text-[13px] font-medium text-white">Lawn / Garden Area</span>
+                            <input type="checkbox" id="t-lawn" checked class="modern-toggle">
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-lg border border-white/5 bg-[#030303]">
+                            <span class="text-[13px] font-medium text-white">Attached Garage</span>
+                            <input type="checkbox" id="t-garage" class="modern-toggle">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5 border-t border-white/10 bg-[#070707]">
+                <div class="mb-3">
+                    <label class="text-[10px] text-zinc-500 font-mono uppercase tracking-widest block mb-1">Final Prompt</label>
+                    <textarea id="final-prompt-preview" readonly rows="5" class="w-full bg-[#030303] border border-white/10 rounded-lg px-3 py-2 text-[11px] text-zinc-200 font-mono leading-relaxed resize-none"></textarea>
+                </div>
+                <button id="btn-generate" onclick="generateFloorplan()" class="w-full bg-indigo-600 border border-transparent hover:bg-indigo-500 text-white font-medium py-3.5 rounded-full flex items-center justify-center gap-2 transition-all hover-glow">
+                    <i data-lucide="zap" class="w-4 h-4 fill-white"></i> Calculate Topology
+                </button>
+                <p class="text-center text-[10px] text-zinc-600 mt-3 font-mono uppercase tracking-widest">Model: NQ-V2-Deterministic</p>
+
+                <a href="Studio.html" class="mt-3 group relative w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-indigo-500/25 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-cyan-500/10 hover:from-indigo-500/20 hover:to-cyan-500/20 transition-all">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shrink-0 shadow-md">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[12px] font-semibold text-white leading-tight">Try AI Studio</p>
+                            <p class="text-[10px] text-zinc-400 leading-tight mt-0.5 truncate">Gemini → Nano Banana Pro pipeline</p>
+                        </div>
+                    </div>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-zinc-400 group-hover:text-indigo-300 transition-colors shrink-0"></i>
+                </a>
+            </div>
+        </aside>
+
+
+        <main class="flex-1 relative flex flex-col items-center justify-center overflow-hidden bg-[#030303]">
+
+            <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+CjxwYXRoIGQ9Ik00MCAwaC00MHY0MGg0MHpNMSAxSDM5VjM5SDF6IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDMpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz4KPC9zdmc+')] pointer-events-none"></div>
+
+            <div class="absolute top-6 left-1/2 -translate-x-1/2 flex bg-[#0a0a0a] border border-white/10 rounded-lg p-1 z-30 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+                <button id="btn-tab-2d" onclick="setViewMode('2d')" class="px-4 py-1.5 text-[13px] font-semibold bg-[#1a1a1a] border border-transparent text-white rounded-full transition-all hover-glow">2D Plan</button>
+                <button id="btn-tab-3d" onclick="setViewMode('3d')" class="px-4 py-1.5 text-[13px] font-medium text-zinc-500 border border-transparent hover:text-white transition-all rounded-full hover-glow">3D Render</button>
+            </div>
+
+            <div class="w-full h-full p-8 lg:p-16 flex items-center justify-center relative">
+
+                <div id="canvas-empty" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 z-10 transition-opacity duration-300">
+                    <div class="w-16 h-16 border border-dashed border-white/20 bg-white/5 rounded-2xl flex items-center justify-center mb-4 shadow-[0_0_30px_rgba(255,255,255,0.02)]">
+                        <i data-lucide="move" class="w-6 h-6 text-zinc-500"></i>
+                    </div>
+                    <h3 class="text-white text-[15px] font-medium mb-1">Canvas Awaiting Compute</h3>
+                    <p class="text-[13px] text-zinc-500 max-w-[280px]">Define mathematical constraints in the properties panel to generate vectors.</p>
+                </div>
+
+                <div id="canvas-loading" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-[#000000]/90 backdrop-blur-md z-20">
+                    <div class="w-full max-w-[450px] aspect-video border border-indigo-500/30 bg-[#050505] rounded-xl overflow-hidden shadow-[0_0_50px_rgba(91,92,241,0.15)] flex flex-col relative">
+                        <div class="absolute left-0 right-0 h-[2px] bg-indigo-400 shadow-[0_0_20px_#818cf8] animate-scan z-10"></div>
+                        <div class="h-9 border-b border-white/5 bg-[#0a0a0a] flex items-center px-4 shrink-0">
+                            <div class="flex gap-1.5">
+                                <div class="w-2.5 h-2.5 rounded-full bg-zinc-700"></div>
+                                <div class="w-2.5 h-2.5 rounded-full bg-zinc-700"></div>
+                                <div class="w-2.5 h-2.5 rounded-full bg-zinc-700"></div>
+                            </div>
+                            <span class="ml-4 text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Executing Naqsha Core</span>
+                        </div>
+                        <div class="p-5 text-xs font-mono text-zinc-400 space-y-2.5 flex-1 relative bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+CjxwYXRoIGQ9Ik0yMCAwaC0yMHYyMGgyMHpNMSAxSDE5VjE5SDF6IiBmaWxsPSJyZ2JhKDkxLCA5MiwgMjQxLCAwLjAzKSIgZmlsbC1ydWxlPSJldmVub2RkIi8+Cjwvc3ZnPg==')]">
+                            <p id="load-text-1" class="text-indigo-400">> Applying spatial bounds: <span id="load-val-bounds" class="text-white">W: 40', D: 60'</span></p>
+                            <p id="load-text-2" class="hidden">> Resolving deterministic geometry...</p>
+                            <p id="load-text-3" class="hidden">> Optimizing plumbing & load-bearing cores... <span class="text-emerald-400">[OK]</span></p>
+                            <p id="load-text-4" class="hidden">> Compiling DXF vectors & polylines <span class="animate-pulse bg-white text-white">_</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="canvas-result" class="hidden w-full max-w-[750px] aspect-[4/3] bg-[#050505] border border-white/10 rounded-xl shadow-[0_0_40px_rgba(0,0,0,0.8)] relative p-12 transition-opacity duration-500 z-10">
+                    
+                    <div class="absolute top-4 left-4 flex gap-2 z-20">
+                        <div class="px-2.5 py-1 border border-white/10 rounded bg-[#0a0a0a] text-[10px] font-mono text-indigo-400">OUTPUT_V1.DXF</div>
+                    </div>
+
+                    <img id="generated-plan-image" class="hidden w-full h-full object-contain rounded-lg relative z-10" alt="Generated floor plan">
+
+                    <div id="canvas-3d-wrap" class="hidden w-full h-full relative z-10 rounded-lg overflow-hidden border border-white/10 bg-[#090909]">
+                        <div id="canvas-3d" class="w-full h-full"></div>
+                        <div class="absolute top-2 right-2 px-2 py-1 text-[10px] font-mono text-zinc-300 bg-black/50 rounded border border-white/10">Drag: rotate | Wheel: zoom</div>
+                    </div>
+
+                    <svg viewBox="0 0 500 400" class="w-full h-full overflow-visible relative z-10" id="blueprint-svg">
+                        <g class="text-zinc-500 font-mono text-[10px]">
+                            <line x1="50" y1="20" x2="450" y2="20" stroke="currentColor" stroke-width="1" />
+                            <line x1="50" y1="15" x2="50" y2="25" stroke="currentColor" stroke-width="1" />
+                            <line x1="450" y1="15" x2="450" y2="25" stroke="currentColor" stroke-width="1" />
+                            <rect x="220" y="10" width="60" height="20" fill="#050505" />
+                            <text x="250" y="23" fill="currentColor" text-anchor="middle" id="svg-dim-w" class="font-bold text-white tracking-widest">40' - 0"</text>
+
+                            <line x1="470" y1="50" x2="470" y2="350" stroke="currentColor" stroke-width="1" />
+                            <line x1="465" y1="50" x2="475" y2="50" stroke="currentColor" stroke-width="1" />
+                            <line x1="465" y1="350" x2="475" y2="350" stroke="currentColor" stroke-width="1" />
+                            <rect x="460" y="180" width="20" height="40" fill="#050505" />
+                            <text x="473" y="200" fill="currentColor" text-anchor="middle" transform="rotate(270 473 200)" id="svg-dim-d" class="font-bold text-white tracking-widest">60' - 0"</text>
+                        </g>
+
+
+                        <rect x="45" y="45" width="410" height="310" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="4 4" />
+
+                        <g class="blueprint-room">
+                            <rect x="50" y="50" width="160" height="140" class="room-bg fill-[#0a0a0a] room-border stroke-white/20" stroke-width="1.5" />
+                            <text x="130" y="115" class="room-text fill-zinc-300 font-sans font-bold text-[12px] text-anchor-middle tracking-widest">MASTER SUITE</text>
+                            <text x="130" y="135" class="room-subtext fill-zinc-600 font-mono text-[9px] text-anchor-middle uppercase tracking-widest">Priority Zone</text>
+                        </g>
+                        <g class="blueprint-room">
+                            <rect x="50" y="190" width="160" height="80" class="room-bg fill-[#0a0a0a] room-border stroke-white/20" stroke-width="1.5" />
+                            <text x="130" y="225" class="room-text fill-zinc-300 font-sans font-bold text-[12px] text-anchor-middle tracking-widest">ENSUITE & W.I.C</text>
+                            <text x="130" y="245" class="room-subtext fill-zinc-600 font-mono text-[9px] text-anchor-middle uppercase tracking-widest">Wet Core</text>
+                        </g>
+                        <g class="blueprint-room">
+                            <rect x="50" y="270" width="160" height="80" class="room-bg fill-[#0a0a0a] room-border stroke-white/20" stroke-width="1.5" />
+                            <text x="130" y="305" class="room-text fill-zinc-300 font-sans font-bold text-[12px] text-anchor-middle tracking-widest">BEDROOM</text>
+                        </g>
+                        <g class="blueprint-room">
+                            <rect x="210" y="50" width="240" height="200" class="room-bg fill-[#0a0a0a] room-border stroke-white/20" stroke-width="1.5" />
+                            <text x="330" y="145" class="room-text fill-zinc-300 font-sans font-bold text-[12px] text-anchor-middle tracking-widest">LIVING AREA</text>
+                            <text x="330" y="165" class="room-subtext fill-zinc-600 font-mono text-[9px] text-anchor-middle uppercase tracking-widest">Open Concept</text>
+                        </g>
+
+                        <g class="blueprint-room" id="zone-kitchen">
+                            <rect x="210" y="250" width="240" height="100" class="room-bg fill-[#0a0a0a] room-border stroke-white/20" stroke-width="1.5" />
+                            <text x="330" y="295" class="room-text fill-zinc-300 font-sans font-bold text-[12px] text-anchor-middle tracking-widest">KITCHEN</text>
+                        </g>
+
+                        <g class="blueprint-room hidden" id="zone-balcony">
+                            <rect x="210" y="350" width="240" height="40" class="room-bg fill-indigo-500/10 room-border stroke-indigo-400/50" stroke-dasharray="4 4" stroke-width="1.5" />
+                            <text x="330" y="375" class="room-text fill-indigo-300 font-sans font-bold text-[10px] text-anchor-middle tracking-widest">EXTERIOR BALCONY</text>
+                        </g>
+
+                    
+                        <circle cx="210" cy="190" r="4.5" class="fill-white" style="filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8));" />
+                        <circle cx="210" cy="250" r="4.5" class="fill-white" style="filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8));" />
+                        <circle cx="450" cy="350" r="3.5" class="fill-indigo-500" />
+                        <circle cx="50" cy="50" r="3.5" class="fill-indigo-500" />
+                    </svg>
+
+            
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(91,92,241,0.05)_0%,transparent_60%)] pointer-events-none rounded-xl z-0"></div>
+                </div>
+                <div id="save-layout-wrap" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 z-30">
+                    <button id="btn-save-layout" onclick="saveGeneratedLayout()" class="px-5 py-2.5 text-[13px] font-semibold text-white bg-emerald-600 border border-emerald-500 rounded-full hover:bg-emerald-500 transition-all flex items-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i> Save To Database
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+    <script src="assets/js/main.js"></script>
+    <script>
+
+        lucide.createIcons();
+
+        let currentViewMode = '2d';
+        let threeRenderer = null;
+        let threeScene = null;
+        let threeCamera = null;
+        let threeControls = null;
+        let pendingGenerationData = null;
+        let threeWallInstanced = null;
+        let threeImageSourceKey = null;
+
+        function parseNumberInput(id, fallback = 0, isFloat = false) {
+            const raw = document.getElementById(id)?.value;
+            if (raw === undefined || raw === null || String(raw).trim() === '') return fallback;
+            const parsed = isFloat ? parseFloat(raw) : parseInt(raw, 10);
+            return Number.isFinite(parsed) ? parsed : fallback;
+        }
+
+        function collectGenerationPayload() {
+            return {
+                plot_width: parseNumberInput('input-width', 40, true),
+                plot_length: parseNumberInput('input-length', 60, true),
+                floors: 1,
+                bedrooms: parseNumberInput('req-beds', 3),
+                master_suites: parseNumberInput('req-master', 1),
+                bathrooms: parseNumberInput('req-baths', 2),
+                living_areas: parseNumberInput('req-living', 1),
+                kitchens: parseNumberInput('req-kitchen', 1),
+                dining_rooms: parseNumberInput('req-dining', 0),
+                store_rooms: parseNumberInput('req-store', 0),
+                open_concept: document.getElementById('t-kitchen').checked,
+                lawn: document.getElementById('t-lawn').checked,
+                garage: document.getElementById('t-garage').checked,
+                store_room: false,
+                prayer_room: false,
+                servant_quarter: false,
+                terrace: false,
+                front_yard: false,
+                style: "modern",
+                notes: "",
+                size: 768,
+                steps: 28,
+                guidance: 4.5
+            };
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('dnn_token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            setViewMode('2d');
+            updateDerivedDims();
+            updateRoomTotal();
+        });
+
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            const btn2d = document.getElementById('btn-tab-2d');
+            const btn3d = document.getElementById('btn-tab-3d');
+            const resultState = document.getElementById('canvas-result');
+            const image = document.getElementById('generated-plan-image');
+            const svg = document.getElementById('blueprint-svg');
+            const wrap3d = document.getElementById('canvas-3d-wrap');
+
+            if (mode === '2d') {
+                btn2d.className = "px-4 py-1.5 text-[13px] font-semibold bg-[#1a1a1a] border border-transparent text-white rounded-full transition-all hover-glow";
+                btn3d.className = "px-4 py-1.5 text-[13px] font-medium text-zinc-500 border border-transparent hover:text-white transition-all rounded-full hover-glow";
+                if (!resultState.classList.contains('hidden')) {
+                    wrap3d.classList.add('hidden');
+                    // Always prefer the generated image when it exists, even after returning from 3D mode.
+                    if (image.src) {
+                        image.classList.remove('hidden');
+                        svg.classList.add('hidden');
+                    } else {
+                        image.classList.add('hidden');
+                        svg.classList.remove('hidden');
+                    }
+                }
+            } else {
+                btn3d.className = "px-4 py-1.5 text-[13px] font-semibold bg-[#1a1a1a] border border-transparent text-white rounded-full transition-all hover-glow";
+                btn2d.className = "px-4 py-1.5 text-[13px] font-medium text-zinc-500 border border-transparent hover:text-white transition-all rounded-full hover-glow";
+                if (!resultState.classList.contains('hidden')) {
+                    image.classList.add('hidden');
+                    svg.classList.add('hidden');
+                    wrap3d.classList.remove('hidden');
+                    render3DLayout();
+                }
+            }
+        }
+
+        function init3DScene() {
+            const container = document.getElementById('canvas-3d');
+            if (!container || threeRenderer) return;
+
+            threeScene = new THREE.Scene();
+            threeScene.background = new THREE.Color(0x090909);
+
+            const w = container.clientWidth || 700;
+            const h = container.clientHeight || 500;
+
+            threeCamera = new THREE.PerspectiveCamera(50, w / h, 0.1, 1000);
+            threeCamera.position.set(18, 18, 18);
+            threeCamera.lookAt(0, 0, 0);
+
+            threeRenderer = new THREE.WebGLRenderer({ antialias: true });
+            threeRenderer.setSize(w, h);
+            container.innerHTML = "";
+            container.appendChild(threeRenderer.domElement);
+
+            threeControls = new THREE.OrbitControls(threeCamera, threeRenderer.domElement);
+            threeControls.enableDamping = true;
+            threeControls.dampingFactor = 0.08;
+            threeControls.target.set(0, 0, 0);
+
+            const hemi = new THREE.HemisphereLight(0xffffff, 0x303040, 0.95);
+            const dir = new THREE.DirectionalLight(0xffffff, 0.7);
+            dir.position.set(15, 25, 10);
+            threeScene.add(hemi, dir);
+
+            const grid = new THREE.GridHelper(40, 40, 0x3f3f46, 0x18181b);
+            threeScene.add(grid);
+
+            const animate = () => {
+                if (!threeRenderer) return;
+                requestAnimationFrame(animate);
+                threeControls.update();
+                threeRenderer.render(threeScene, threeCamera);
+            };
+            animate();
+        }
+
+        function clear3DLayoutMeshes() {
+            if (!threeScene) return;
+            const toRemove = [];
+            threeScene.traverse((obj) => {
+                if (obj.userData && obj.userData.layoutObject) toRemove.push(obj);
+            });
+            toRemove.forEach((obj) => {
+                if (obj.geometry) obj.geometry.dispose();
+                if (obj.material) {
+                    if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+                    else obj.material.dispose();
+                }
+                obj.parent && obj.parent.remove(obj);
+            });
+            threeWallInstanced = null;
+            threeImageSourceKey = null;
+        }
+
+        function addFallbackParametric3D() {
+            init3DScene();
+
+            const width = parseNumberInput('input-width', 40, true);
+            const length = parseNumberInput('input-length', 60, true);
+            const masters = parseNumberInput('req-master', 1);
+            const beds = parseNumberInput('req-beds', 3);
+            const baths = parseNumberInput('req-baths', 2);
+            const living = parseNumberInput('req-living', 1);
+            const kitchens = parseNumberInput('req-kitchen', 1);
+            const dining = parseNumberInput('req-dining', 0);
+            const store = parseNumberInput('req-store', 0);
+
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0x6366f1, roughness: 0.5, metalness: 0.1 });
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.9, metalness: 0.0 });
+            const zoneMat = new THREE.MeshStandardMaterial({ color: 0x4f46e5, transparent: true, opacity: 0.35 });
+
+            const scale = 0.22;
+            const w = width * scale;
+            const l = length * scale;
+            const wallH = 2.8;
+            const wallT = 0.16;
+
+            const floor = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, l), floorMat);
+            floor.position.y = 0.04;
+            floor.userData.layoutObject = true;
+            threeScene.add(floor);
+
+            const wallBoxes = [
+                [w, wallH, wallT, 0, wallH / 2, -l / 2],
+                [w, wallH, wallT, 0, wallH / 2, l / 2],
+                [wallT, wallH, l, -w / 2, wallH / 2, 0],
+                [wallT, wallH, l, w / 2, wallH / 2, 0]
+            ];
+            wallBoxes.forEach(([bw, bh, bd, x, y, z]) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), wallMat);
+                m.position.set(x, y, z);
+                m.userData.layoutObject = true;
+                threeScene.add(m);
+            });
+
+            const totalRooms = Math.max(1, masters + beds + baths + living + kitchens + dining + store);
+            const cols = Math.ceil(Math.sqrt(totalRooms));
+            const rows = Math.ceil(totalRooms / cols);
+            const zoneW = (w - 0.6) / cols;
+            const zoneL = (l - 0.6) / rows;
+
+            let idx = 0;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (idx >= totalRooms) break;
+                    const zx = -w / 2 + 0.3 + zoneW * c + zoneW / 2;
+                    const zz = -l / 2 + 0.3 + zoneL * r + zoneL / 2;
+                    const zone = new THREE.Mesh(new THREE.BoxGeometry(zoneW * 0.9, 0.04, zoneL * 0.9), zoneMat);
+                    zone.position.set(zx, 0.11, zz);
+                    zone.userData.layoutObject = true;
+                    threeScene.add(zone);
+                    idx += 1;
+                }
+            }
+
+            threeCamera.position.set(Math.max(14, w * 1.3), 16, Math.max(14, l * 1.3));
+            threeControls.target.set(0, 0, 0);
+            threeControls.update();
+        }
+
+        function loadImageElement(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error("Unable to load generated plan image for 3D conversion"));
+                img.src = src;
+            });
+        }
+
+        function build3DFromGeneratedImage(img) {
+            const maxSample = 320;
+            const ratio = img.naturalWidth / img.naturalHeight;
+            const sampleW = Math.max(96, Math.min(maxSample, ratio >= 1 ? maxSample : Math.round(maxSample * ratio)));
+            const sampleH = Math.max(96, Math.min(maxSample, ratio >= 1 ? Math.round(maxSample / ratio) : maxSample));
+
+            const sampleCanvas = document.createElement('canvas');
+            sampleCanvas.width = sampleW;
+            sampleCanvas.height = sampleH;
+            const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+            sampleCtx.drawImage(img, 0, 0, sampleW, sampleH);
+            const sampleImg = sampleCtx.getImageData(0, 0, sampleW, sampleH);
+            const pixels = sampleImg.data;
+
+            const size = sampleW * sampleH;
+            const gray = new Float32Array(size);
+            let minGray = 255;
+            let maxGray = 0;
+            let sumGray = 0;
+
+            for (let i = 0; i < size; i++) {
+                const idx = i * 4;
+                const lum = (0.2126 * pixels[idx]) + (0.7152 * pixels[idx + 1]) + (0.0722 * pixels[idx + 2]);
+                gray[i] = lum;
+                minGray = Math.min(minGray, lum);
+                maxGray = Math.max(maxGray, lum);
+                sumGray += lum;
+            }
+
+            const avgGray = sumGray / size;
+            const rangeGray = Math.max(1, maxGray - minGray);
+
+            // Sobel edge magnitude for better wall emphasis
+            const edge = new Float32Array(size);
+            for (let y = 1; y < sampleH - 1; y++) {
+                for (let x = 1; x < sampleW - 1; x++) {
+                    const p = y * sampleW + x;
+                    const g00 = gray[(y - 1) * sampleW + (x - 1)];
+                    const g01 = gray[(y - 1) * sampleW + x];
+                    const g02 = gray[(y - 1) * sampleW + (x + 1)];
+                    const g10 = gray[y * sampleW + (x - 1)];
+                    const g12 = gray[y * sampleW + (x + 1)];
+                    const g20 = gray[(y + 1) * sampleW + (x - 1)];
+                    const g21 = gray[(y + 1) * sampleW + x];
+                    const g22 = gray[(y + 1) * sampleW + (x + 1)];
+                    const gx = (-g00 + g02) + (-2 * g10 + 2 * g12) + (-g20 + g22);
+                    const gy = (-g00 - 2 * g01 - g02) + (g20 + 2 * g21 + g22);
+                    edge[p] = Math.min(255, Math.sqrt(gx * gx + gy * gy) * 0.2);
+                }
+            }
+
+            // Blend dark pixels + edges into a depth field
+            const depth = new Float32Array(size);
+            let depthSum = 0;
+            for (let i = 0; i < size; i++) {
+                const darkness = (maxGray - gray[i]) / rangeGray; // 0..1
+                const edgeNorm = edge[i] / 255; // 0..1
+                const adaptiveDarkBoost = avgGray > 200 ? 1.3 : 1.0;
+                const v = Math.max(0, Math.min(1, (darkness * 0.8 * adaptiveDarkBoost) + (edgeNorm * 1.25)));
+                const shaped = Math.pow(v, 1.45);
+                depth[i] = shaped;
+                depthSum += shaped;
+            }
+            const depthAvg = depthSum / size;
+            if (depthAvg < 0.02) return false;
+
+            // Fast blur to reduce noisy spikes
+            const blurred = new Float32Array(size);
+            const blurRadius = 1;
+            for (let y = 1; y < sampleH - 1; y++) {
+                for (let x = 1; x < sampleW - 1; x++) {
+                    let acc = 0;
+                    let cnt = 0;
+                    for (let yy = -blurRadius; yy <= blurRadius; yy++) {
+                        for (let xx = -blurRadius; xx <= blurRadius; xx++) {
+                            acc += depth[(y + yy) * sampleW + (x + xx)];
+                            cnt++;
+                        }
+                    }
+                    blurred[y * sampleW + x] = acc / cnt;
+                }
+            }
+
+            const sceneSpan = 20;
+            const cell = sceneSpan / Math.max(sampleW, sampleH);
+
+            const floorGeom = new THREE.PlaneGeometry(sampleW * cell, sampleH * cell, sampleW - 1, sampleH - 1);
+            const floorTexCanvas = document.createElement('canvas');
+            const texMax = 1024;
+            const tr = img.naturalWidth / img.naturalHeight;
+            const texW = tr >= 1 ? texMax : Math.round(texMax * tr);
+            const texH = tr >= 1 ? Math.round(texMax / tr) : texMax;
+            floorTexCanvas.width = texW;
+            floorTexCanvas.height = texH;
+            const floorCtx = floorTexCanvas.getContext('2d');
+            floorCtx.fillStyle = '#ffffff';
+            floorCtx.fillRect(0, 0, texW, texH);
+            floorCtx.drawImage(img, 0, 0, texW, texH);
+            const floorTex = new THREE.CanvasTexture(floorTexCanvas);
+            floorTex.colorSpace = THREE.SRGBColorSpace;
+            floorTex.anisotropy = 8;
+            const depthCanvas = document.createElement('canvas');
+            depthCanvas.width = sampleW;
+            depthCanvas.height = sampleH;
+            const depthCtx = depthCanvas.getContext('2d');
+            const depthImg = depthCtx.createImageData(sampleW, sampleH);
+            for (let i = 0; i < size; i++) {
+                const d = Math.max(0, Math.min(255, Math.round((blurred[i] || depth[i]) * 255)));
+                const idx = i * 4;
+                depthImg.data[idx] = d;
+                depthImg.data[idx + 1] = d;
+                depthImg.data[idx + 2] = d;
+                depthImg.data[idx + 3] = 255;
+            }
+            depthCtx.putImageData(depthImg, 0, 0);
+            const depthTex = new THREE.CanvasTexture(depthCanvas);
+            depthTex.anisotropy = 4;
+
+            const floorMat = new THREE.MeshStandardMaterial({
+                map: floorTex,
+                displacementMap: depthTex,
+                displacementScale: 2.2,
+                displacementBias: -0.08,
+                roughness: 0.92,
+                metalness: 0.02
+            });
+            const floorMesh = new THREE.Mesh(floorGeom, floorMat);
+            floorMesh.rotation.x = -Math.PI / 2;
+            floorMesh.position.y = 0;
+            floorMesh.userData.layoutObject = true;
+            threeScene.add(floorMesh);
+
+            // Add subtle perimeter walls for architectural framing.
+            const w = sampleW * cell;
+            const l = sampleH * cell;
+            const wallH = 2.4;
+            const wallT = 0.12;
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0x4f46e5, roughness: 0.5, metalness: 0.04, transparent: true, opacity: 0.9 });
+            const perimeter = [
+                [w, wallH, wallT, 0, wallH / 2, -l / 2],
+                [w, wallH, wallT, 0, wallH / 2, l / 2],
+                [wallT, wallH, l, -w / 2, wallH / 2, 0],
+                [wallT, wallH, l, w / 2, wallH / 2, 0]
+            ];
+            perimeter.forEach(([bw, bh, bd, x, y, z]) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), wallMat);
+                m.position.set(x, y, z);
+                m.userData.layoutObject = true;
+                threeScene.add(m);
+            });
+
+            const ambient = new THREE.AmbientLight(0xffffff, 0.25);
+            ambient.userData.layoutObject = true;
+            threeScene.add(ambient);
+
+            const spanW = w;
+            const spanH = l;
+            const cameraDist = Math.max(15, Math.max(spanW, spanH) * 1.05);
+            threeCamera.position.set(cameraDist * 0.95, cameraDist * 0.62, cameraDist * 0.95);
+            threeControls.target.set(0, 0, 0);
+            threeControls.update();
+            return true;
+        }
+
+        async function render3DLayout() {
+            init3DScene();
+            clear3DLayoutMeshes();
+
+            const imageEl = document.getElementById('generated-plan-image');
+            const imageSrc = imageEl && imageEl.src ? imageEl.src : '';
+
+            if (imageSrc) {
+                try {
+                    const image = await loadImageElement(imageSrc);
+                    const ok = build3DFromGeneratedImage(image);
+                    if (ok) {
+                        threeImageSourceKey = imageSrc;
+                        return;
+                    }
+                } catch (err) {
+                    console.warn('3D conversion from generated image failed, using fallback.', err);
+                }
+            }
+
+            // Fallback if generated image is unavailable or conversion has too little detail.
+            addFallbackParametric3D();
+        }
+
+        function updateDerivedDims() {
+            const w = parseNumberInput('input-width', 0, true);
+            const l = parseNumberInput('input-length', 0, true);
+
+            if (w > 0 && l > 0) {
+                const area = w * l;
+                const wDisplay = Math.round(w) + "' - 0\"";
+                const dDisplay = Math.round(l) + "' - 0\"";
+
+                document.getElementById('derived-dims').innerText = `${Math.round(area)} sq. ft`;
+                
+                // Store globally for the render phase to inherit
+                window.computedWidth = wDisplay;
+                window.computedDepth = dDisplay;
+            } else {
+                document.getElementById('derived-dims').innerText = "Invalid Input";
+            }
+        }
+
+        // Update total room count display
+        function updateRoomTotal() {
+            const master = parseNumberInput('req-master', 0);
+            const beds = parseNumberInput('req-beds', 0);
+            const baths = parseNumberInput('req-baths', 0);
+            const living = parseNumberInput('req-living', 0);
+            const kitchen = parseNumberInput('req-kitchen', 0);
+            const dining = parseNumberInput('req-dining', 0);
+            const store = parseNumberInput('req-store', 0);
+            
+            const total = master + beds + baths + living + kitchen + dining + store;
+            document.getElementById('room-total').innerText = `${total} Rooms`;
+        }
+
+        // --- GENERATION SEQUENCE ---
+        async function generateFloorplan() {
+            const btn = document.getElementById('btn-generate');
+            const emptyState = document.getElementById('canvas-empty');
+            const loadState = document.getElementById('canvas-loading');
+            const resultState = document.getElementById('canvas-result');
+            const svgBlueprint = document.getElementById('blueprint-svg');
+            const generatedImage = document.getElementById('generated-plan-image');
+            const saveWrap = document.getElementById('save-layout-wrap');
+            saveWrap.classList.add('hidden');
+            pendingGenerationData = null;
+            
+            // Visual Button State (Loading)
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin text-white/50"></i> Computing...`;
+            btn.classList.add('opacity-80', 'cursor-wait');
+            lucide.createIcons();
+
+            // Toggle Canvas States
+            emptyState.classList.add('hidden');
+            resultState.classList.add('hidden');
+            loadState.classList.remove('hidden');
+
+            // Inject the mathematically computed dimensions into the terminal output
+            document.getElementById('load-val-bounds').innerText = `W: ${window.computedWidth || "40'"}, D: ${window.computedDepth || "60'"}`;
+
+            // Reset terminal texts
+            document.getElementById('load-text-2').classList.add('hidden');
+            document.getElementById('load-text-3').classList.add('hidden');
+            document.getElementById('load-text-4').classList.add('hidden');
+
+            // Sequence terminal lines while request is processing
+            const loadTimers = [];
+            loadTimers.push(setTimeout(() => document.getElementById('load-text-2').classList.remove('hidden'), 500));
+            loadTimers.push(setTimeout(() => document.getElementById('load-text-3').classList.remove('hidden'), 1200));
+            loadTimers.push(setTimeout(() => document.getElementById('load-text-4').classList.remove('hidden'), 1800));
+            try {
+                const token = localStorage.getItem('dnn_token');
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const payload = collectGenerationPayload();
+                const promptPreviewEl = document.getElementById('final-prompt-preview');
+                promptPreviewEl.value = "Building final prompt...";
+
+                const previewResponse = await fetch('/api/engine/preview-prompt', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const previewResult = await previewResponse.json();
+                if (!previewResponse.ok) {
+                    throw new Error(previewResult.detail || 'Prompt preview failed');
+                }
+                const finalPrompt = previewResult.prompt || '';
+                promptPreviewEl.value = finalPrompt;
+                payload.final_prompt = finalPrompt;
+
+                const response = await fetch('/api/engine/generate-layout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        localStorage.removeItem('dnn_token');
+                        localStorage.removeItem('dnn_role');
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    throw new Error(result.detail || result.error || 'Generation failed');
+                }
+
+                generatedImage.src = `${result.image_url}?t=${Date.now()}`;
+                pendingGenerationData = {
+                    image_filename: result.image_filename,
+                    generation_time: result.generation_time || 0,
+                    payload
+                };
+                saveWrap.classList.remove('hidden');
+                if (currentViewMode === '3d') {
+                    generatedImage.classList.add('hidden');
+                    svgBlueprint.classList.add('hidden');
+                    document.getElementById('canvas-3d-wrap').classList.remove('hidden');
+                    render3DLayout();
+                } else {
+                    generatedImage.classList.remove('hidden');
+                    svgBlueprint.classList.add('hidden');
+                    document.getElementById('canvas-3d-wrap').classList.add('hidden');
+                }
+            } catch (error) {
+                // Fallback to local SVG preview if model call fails.
+                generatedImage.classList.add('hidden');
+                svgBlueprint.classList.remove('hidden');
+                document.getElementById('canvas-3d-wrap').classList.add('hidden');
+                saveWrap.classList.add('hidden');
+                const promptPreviewEl = document.getElementById('final-prompt-preview');
+                if (!promptPreviewEl.value) promptPreviewEl.value = "Prompt preview unavailable.";
+                alert(`Generation failed: ${error.message}`);
+
+                document.getElementById('svg-dim-w').innerText = window.computedWidth || "40' - 0\"";
+                document.getElementById('svg-dim-d').innerText = window.computedDepth || "60' - 0\"";
+            } finally {
+                loadTimers.forEach(clearTimeout);
+                loadState.classList.add('hidden');
+                resultState.classList.remove('hidden');
+                btn.innerHTML = originalText;
+                btn.classList.remove('opacity-80', 'cursor-wait');
+                if (currentViewMode === '3d') {
+                    setViewMode('3d');
+                } else {
+                    setViewMode('2d');
+                }
+            }
+        }
+
+        async function saveGeneratedLayout() {
+            const btn = document.getElementById('btn-save-layout');
+            const token = localStorage.getItem('dnn_token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            if (!pendingGenerationData || !pendingGenerationData.image_filename) {
+                alert('Generate an image first, then save.');
+                return;
+            }
+
+            const savePayload = {
+                ...pendingGenerationData.payload,
+                image_filename: pendingGenerationData.image_filename,
+                generation_time: pendingGenerationData.generation_time,
+                status: 'generated'
+            };
+
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Saving...`;
+            lucide.createIcons();
+
+            try {
+                const response = await fetch('/api/engine/save-layout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(savePayload)
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.detail || 'Save failed');
+                }
+                alert('Saved successfully to plot_input, room_requirement and generated_layout.');
+                pendingGenerationData = null;
+                document.getElementById('save-layout-wrap').classList.add('hidden');
+            } catch (error) {
+                alert(`Save failed: ${error.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                lucide.createIcons();
+            }
+        }
+    </script>
+</body>
+</html>

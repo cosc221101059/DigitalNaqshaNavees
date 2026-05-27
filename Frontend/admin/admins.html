@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Naqsha Admin — provision and manage system administrator accounts.">
+    <title>Manage Admins | Naqsha Admin</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="selection:bg-indigo-500/30 selection:text-white font-sans antialiased">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay lg:hidden"></div>
+
+    <div class="admin-layout">
+        
+        <!-- SIDEBAR -->
+        <aside id="admin-sidebar" class="admin-sidebar shadow-2xl lg:shadow-none z-50">
+            <!-- Sidebar Header -->
+            <div class="h-16 flex items-center justify-between px-5 border-b border-[var(--border-color)] shrink-0">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded border border-[var(--border-color)] bg-[var(--sidebar-hover)] flex items-center justify-center shrink-0 relative">
+                        <svg width="16" height="16" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 3L30 27H2L16 3Z" fill="currentColor" opacity="0.9"/>
+                            <circle cx="16" cy="3" r="3" fill="#6366f1"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-[15px] tracking-tight sidebar-logo-text whitespace-nowrap">Naqsha <span class="text-indigo-400">Admin</span></span>
+                </a>
+                <button id="sidebar-close-btn" class="lg:hidden p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Sidebar Navigation -->
+            <nav class="flex-1 overflow-y-auto py-6 px-3 flex flex-col gap-1.5">
+                <p class="px-5 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-2 sidebar-logo-text">Core</p>
+                
+                <a href="index.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+                
+                <a href="users.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="users"></i>
+                    <span>Manage Users</span>
+                </a>
+                
+                <a href="queries.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="inbox"></i>
+                    <span>Contact Queries</span>
+                </a>
+
+                <p class="px-5 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-widest mt-6 mb-2 sidebar-logo-text">System</p>
+                
+                <a href="admins.html" class="sidebar-link active rounded-lg superadmin-only hidden-nav" style="display: none;">
+                    <i data-lucide="shield"></i>
+                    <span>Manage Admins</span>
+                </a>
+
+                <a href="engine-logs.html" class="sidebar-link rounded-lg">
+                    <i data-lucide="cpu"></i>
+                    <span>Engine Logs</span>
+                </a>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-[var(--border-color)]">
+                <a href="#" class="admin-logout-btn sidebar-link rounded-lg text-rose-500 hover:text-rose-400 hover:bg-rose-500/10 active-rose">
+                    <i data-lucide="log-out"></i>
+                    <span>Exit Admin</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="admin-main bg-[var(--bg-primary)]">
+            
+            <!-- Admin Header -->
+            <header class="admin-header">
+                <div class="flex items-center gap-4">
+                    <button id="mobile-menu-btn" class="lg:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    
+                    <button id="sidebar-toggle" class="hidden lg:flex p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md hover:bg-[var(--sidebar-hover)] transition-colors" title="Toggle Sidebar">
+                        <i data-lucide="panel-left-close" class="w-5 h-5"></i>
+                    </button>
+
+                    <nav class="hidden sm:flex text-[13px] font-medium text-[var(--text-secondary)] items-center gap-2">
+                        <a href="index.html" class="hover:text-[var(--text-primary)] transition-colors">Dashboard</a>
+                        <span class="text-xs">/</span>
+                        <span class="text-[var(--text-primary)] font-semibold">Admins</span>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-4 border-l border-[var(--border-color)] pl-6">
+                    <button id="theme-toggle" class="theme-toggle-btn" title="Toggle Theme">
+                        <i id="theme-icon" data-lucide="sun" class="w-5 h-5"></i>
+                    </button>
+
+                    <div class="flex items-center gap-3 cursor-pointer group">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-[13px] font-semibold text-[var(--text-primary)] leading-tight">Admin User</p>
+                            <p class="text-[11px] font-mono text-emerald-500 uppercase tracking-widest">Superadmin</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-full bg-indigo-500 border-2 border-[var(--bg-surface)] flex items-center justify-center text-white font-bold text-xs shadow-md">
+                            SU
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="admin-content">
+                
+                <!-- Page Header -->
+                <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] mb-1">Administrative Access</h1>
+                        <p class="text-[13px] text-[var(--text-secondary)]">Create dedicated admin access credentials for your team.</p>
+                    </div>
+                </div>
+
+                <!-- Tool Panel -->
+                <div class="admin-card p-6">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-500 border border-indigo-500/20">
+                            <i data-lucide="shield-plus" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-[var(--text-primary)]">Provision New Administrator</h2>
+                            <p class="text-sm text-[var(--text-secondary)]">The account generated below will have standard admin access bounds.</p>
+                        </div>
+                    </div>
+
+                    <form id="create-admin-form" class="max-w-xl mx-auto mt-8 mb-8 space-y-6">
+                        <div class="space-y-1.5 focus-within:text-indigo-400 text-[var(--text-secondary)] transition-colors">
+                            <label class="text-[11px] font-bold uppercase tracking-wider">Full Name</label>
+                            <input type="text" id="new-admin-name" required class="admin-input w-full" placeholder="John Stewart">
+                        </div>
+                        <div class="space-y-1.5 focus-within:text-indigo-400 text-[var(--text-secondary)] transition-colors">
+                            <label class="text-[11px] font-bold uppercase tracking-wider">Corporate Email</label>
+                            <input type="email" id="new-admin-email" required class="admin-input w-full" placeholder="j.stewart@digitalnaqsha.com">
+                        </div>
+                        <div class="space-y-1.5 focus-within:text-indigo-400 text-[var(--text-secondary)] transition-colors">
+                            <label class="text-[11px] font-bold uppercase tracking-wider">Secure Password</label>
+                            <input type="password" id="new-admin-pwd" required class="admin-input w-full" placeholder="••••••••">
+                        </div>
+                        <div class="pt-2">
+                            <button type="submit" class="admin-btn admin-btn-primary w-full h-11 text-sm font-bold shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40">
+                                <i data-lucide="key" class="w-4 h-4 mr-2"></i> Issue Admin Credentials
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin JS -->
+    <script src="assets/js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('dnn_token');
+            const role = localStorage.getItem('dnn_role');
+
+            if(role !== 'superadmin') {
+                document.querySelector('.admin-content').innerHTML = `
+                <div class="flex flex-col items-center justify-center p-16 text-center">
+                    <i data-lucide="shield-alert" class="w-16 h-16 text-rose-500 mb-4"></i>
+                    <h2 class="text-xl font-bold text-[var(--text-primary)]">Access Prohibited</h2>
+                    <p class="text-[var(--text-secondary)] mt-2">You do not have the required superadmin clearance to view this page.</p>
+                </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            document.getElementById('create-admin-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = e.target.querySelector('button');
+                const oText = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 mr-2 animate-spin"></i> Processing...`;
+                lucide.createIcons();
+
+                try {
+                    const res = await fetch('/api/admin/', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + token
+                        },
+                        body: JSON.stringify({
+                            name: document.getElementById('new-admin-name').value,
+                            email: document.getElementById('new-admin-email').value,
+                            password: document.getElementById('new-admin-pwd').value
+                        })
+                    });
+                    if (res.ok) {
+                        alert("Administrator account provisioned out successfully!");
+                        e.target.reset();
+                    } else {
+                        const data = await res.json();
+                        alert("Error: " + (data.detail || "Could not create admin."));
+                    }
+                } catch(e) {
+                    alert("Network error. Please try again.");
+                }
+                btn.disabled = false;
+                btn.innerHTML = oText;
+                lucide.createIcons();
+            });
+        });
+    </script>
+</body>
+</html>
